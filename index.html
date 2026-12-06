@@ -1,0 +1,2321 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Попутчик Москва — попутчики по городу каждый день</title>
+<meta name="description" content="Попутчик — поездки внутри Москвы и ближайшего Подмосковья. Найдите попутчика на нужное время или возьмите пассажиров в свою машину." />
+<link rel="canonical" href="./" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Попутчик" />
+<meta property="og:title" content="Попутчик — поездки по Москве с попутчиками" />
+<meta property="og:description" content="Городской сервис попутчиков: маршруты по Москве и Подмосковью, профили водителей, чат и бронирование. Демо-версия." />
+<meta property="og:url" content="./" />
+<meta property="og:locale" content="ru_RU" />
+<meta name="theme-color" content="#2f5bff" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%232f5bff'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='system-ui'%3E%E2%86%97%3C/text%3E%3C/svg%3E" />
+<meta name="robots" content="noindex" />
+<!--
+  noindex выше — сознательно: демо не должно попадать в поиск и конкурировать с будущим продакшеном.
+  После выхода в продакшен удалите строку <meta name="robots" content="noindex" />.
+-->
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#fff; --ink:#111827; --ink-2:#4b5563; --ink-3:#8b93a1;
+    --line:#e6e8ef; --accent:#2f5bff; --accent-2:#eef2ff;
+    --green:#12a150; --green-2:#e8f8ee; --red:#d14343; --red-2:#fdecec;
+    --yellow:#ffd233; --radius:18px;
+    --shadow:0 10px 30px rgba(17,24,39,.08); --shadow-sm:0 4px 14px rgba(17,24,39,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased;
+  }
+  button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+  input,select,textarea{font-family:inherit;font-size:15px;color:var(--ink)}
+  a{color:inherit}
+
+  /* ---------- topbar ---------- */
+  .topbar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.93);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .topbar-in{max-width:1300px;margin:0 auto;padding:12px 22px;display:flex;align-items:center;gap:18px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.4px}
+  .logo-mark{width:34px;height:34px;border-radius:11px;background:linear-gradient(140deg,#2f5bff,#6c8bff);display:grid;place-items:center;color:#fff;font-size:17px;box-shadow:0 6px 16px rgba(47,91,255,.35)}
+  .logo small{display:block;font-size:10.5px;font-weight:600;color:var(--ink-3);letter-spacing:0;margin-top:-2px}
+  .nav{display:flex;gap:4px;margin-left:8px}
+  .nav button{padding:9px 14px;border-radius:11px;font-size:14.5px;font-weight:600;color:var(--ink-2)}
+  .nav button:hover{background:#f2f4f9;color:var(--ink)}
+  .nav button.active{background:var(--accent-2);color:var(--accent)}
+  .topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .ghost{padding:9px 14px;border-radius:11px;font-size:14.5px;font-weight:600;color:var(--ink-2);border:1px solid var(--line);background:#fff}
+  .ghost:hover{border-color:#cfd5e4;color:var(--ink)}
+  .primary{padding:10px 16px;border-radius:11px;font-size:14.5px;font-weight:700;background:var(--accent);color:#fff;box-shadow:0 6px 16px rgba(47,91,255,.28)}
+  .primary:hover{background:#2649d6}
+  .primary[disabled]{opacity:.5;cursor:not-allowed;box-shadow:none}
+
+  .page{max-width:1300px;margin:0 auto;padding:26px 22px 80px}
+  .hero h1{font-size:32px;line-height:1.15;letter-spacing:-1px;margin:0 0 6px}
+  .hero p{margin:0;color:var(--ink-2);font-size:15.5px;max-width:660px}
+
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:22px;margin-top:22px;align-items:start}
+  @media (max-width:1120px){ .layout{grid-template-columns:1fr} }
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+  .card-pad{padding:20px}
+
+  /* ---------- form ---------- */
+  .step-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .step-num{width:26px;height:26px;border-radius:9px;background:var(--accent-2);color:var(--accent);display:grid;place-items:center;font-size:13.5px;font-weight:800;flex:0 0 auto}
+  .step-head h2{font-size:16.5px;margin:0;letter-spacing:-.2px}
+  .step-head span{color:var(--ink-3);font-size:13px;margin-left:auto}
+
+  .field{position:relative;margin-bottom:12px}
+  .field label{display:block;font-size:12.5px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px}
+  .input{width:100%;padding:13px 14px;border-radius:13px;border:1.5px solid var(--line);background:#fbfcfe;outline:none;transition:.15s;font-size:15px}
+  .input:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 4px rgba(47,91,255,.10)}
+  .input::placeholder{color:#a8aebb}
+  .route-field .input{padding-left:40px}
+  .dot{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:11px;height:11px;border-radius:50%;border:3px solid var(--accent);background:#fff}
+  .dot.b{background:var(--green);border-color:var(--green)}
+  .suggestions{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;display:none}
+  .suggestions.open{display:block;max-height:320px;overflow-y:auto}
+  .suggestions button{display:flex;width:100%;gap:10px;align-items:center;padding:9px 13px;text-align:left;font-size:14px}
+  .suggestions button:hover,.suggestions button.hl{background:#f5f7fd}
+  .suggestions b{font-weight:600}
+  .suggestions em{font-style:normal;color:var(--ink-3);font-size:12px;display:block;margin-top:1px}
+  .sug-ico{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-size:12px;flex:0 0 auto;background:#f0f3fa;color:var(--ink-2)}
+  .sug-ico.metro{color:#fff}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  @media (max-width:640px){ .row,.row-3{grid-template-columns:1fr} }
+  .swap{position:absolute;right:0;top:0;z-index:5;width:33px;height:33px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center;box-shadow:var(--shadow-sm);color:var(--ink-2);font-size:15px}
+  .swap:hover{color:var(--accent);border-color:#c9d2f5}
+
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{padding:9px 13px;border-radius:11px;border:1.5px solid var(--line);background:#fbfcfe;font-size:14px;font-weight:600;color:var(--ink-2);transition:.15s}
+  .chip:hover{border-color:#cfd5e4}
+  .chip.on{background:var(--accent-2);border-color:#c5d0ff;color:var(--accent)}
+  .chip small{display:block;font-weight:500;font-size:11.5px;color:var(--ink-3)}
+  .chip.on small{color:#6a80d8}
+  .quick{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+  .quick button{font-size:12.5px;font-weight:600;color:var(--ink-2);background:#f2f4fa;border-radius:9px;padding:6px 10px}
+  .quick button:hover{background:#e8ecf7;color:var(--accent)}
+
+  .stepper{display:flex;align-items:center;gap:0;border:1.5px solid var(--line);border-radius:13px;overflow:hidden;background:#fbfcfe}
+  .stepper button{width:44px;height:47px;font-size:19px;color:var(--ink-2);font-weight:600}
+  .stepper button:hover{background:#eef1f8;color:var(--accent)}
+  .stepper span{flex:1;text-align:center;font-weight:700;font-size:16px}
+  textarea.input{resize:vertical;min-height:70px;line-height:1.45}
+
+  .form-foot{display:flex;align-items:center;gap:12px;margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+  .hint{color:var(--ink-3);font-size:12.5px;line-height:1.45}
+  .form-foot .primary{margin-left:auto;padding:13px 22px;font-size:15px}
+
+  /* ---------- map ---------- */
+  .map-panel{position:sticky;top:78px}
+  .map-wrap{position:relative;height:440px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);background:#e9eef6;box-shadow:var(--shadow-sm)}
+  #map{position:absolute;inset:0}
+  .map-badge{position:absolute;left:12px;bottom:12px;z-index:5;background:rgba(17,24,39,.82);color:#fff;font-size:11.5px;font-weight:600;padding:6px 10px;border-radius:9px;backdrop-filter:blur(6px)}
+  .map-badge b{color:var(--yellow)}
+  .map-legend{position:absolute;right:12px;top:12px;z-index:5;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:11px;padding:8px 10px;font-size:11px;font-weight:600;color:var(--ink-2);display:flex;flex-direction:column;gap:5px;box-shadow:var(--shadow-sm)}
+  .map-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+  .map-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 13px}
+  .stat div{font-size:11px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.4px}
+  .stat b{font-size:17px;letter-spacing:-.4px}
+
+  /* ---------- results ---------- */
+  .results-head{display:flex;align-items:center;gap:12px;margin:0 0 12px;flex-wrap:wrap}
+  .results-head h2{font-size:18px;margin:0;letter-spacing:-.3px}
+  .results-head .cnt{font-size:12.5px;font-weight:700;color:var(--accent);background:var(--accent-2);padding:4px 9px;border-radius:8px}
+  .results-head .sort{margin-left:auto;display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--ink-3)}
+  .results-head .sort button{font-size:12.5px;font-weight:600;color:var(--ink-2);padding:6px 10px;border-radius:9px;background:#f2f4fa}
+  .results-head .sort button.on{background:var(--accent-2);color:var(--accent)}
+
+  .trip{
+    display:flex;gap:14px;padding:15px;border:1px solid var(--line);border-radius:16px;background:#fff;margin-bottom:10px;
+    transition:.15s;cursor:pointer;position:relative;
+  }
+  .trip:hover{border-color:#c7d0e8;box-shadow:var(--shadow-sm);transform:translateY(-1px)}
+  .trip.sel{border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,91,255,.10)}
+  .avatar{width:46px;height:46px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;font-weight:800;color:#fff;font-size:16px;background:linear-gradient(140deg,#2f5bff,#7b93ff)}
+  .trip-main{flex:1;min-width:0}
+  .trip-name{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;flex-wrap:wrap}
+  .trip-name .stars{font-size:12.5px;color:#b8860b;font-weight:700}
+  .trip-name .badge{font-style:normal;font-size:11px;font-weight:700;padding:2px 7px;border-radius:7px;background:var(--green-2);color:var(--green)}
+  .trip-name .badge.off{background:#f3f4f7;color:var(--ink-3)}
+  .trip-meta{color:var(--ink-3);font-size:12.5px;margin-top:3px}
+  .trip-route{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:14px;font-weight:600;flex-wrap:wrap}
+  .trip-route .arw{color:var(--ink-3)}
+  .trip-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .mini{font-size:11.5px;color:var(--ink-2);background:#f3f5fb;padding:3px 8px;border-radius:7px;font-weight:600}
+  .mini.ok{background:var(--green-2);color:var(--green)}
+  .mini.warn{background:#fff7e6;color:#a86b00}
+  .trip-side{text-align:right;flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+  .price b{font-size:19px;letter-spacing:-.5px}
+  .price span{display:block;font-size:11.5px;color:var(--ink-3)}
+  .book{padding:8px 14px;border-radius:10px;background:var(--accent);color:#fff;font-weight:700;font-size:13px;box-shadow:0 4px 12px rgba(47,91,255,.25)}
+  .book:hover{background:#2649d6}
+  .book[disabled]{background:#eef1f6;color:var(--ink-3);box-shadow:none;cursor:default}
+
+  .empty{color:var(--ink-3);font-size:13.5px;line-height:1.5;padding:22px;border:1.5px dashed var(--line);border-radius:14px;text-align:center}
+  .published{margin-top:16px}
+  .pub-head{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;margin-bottom:12px}
+  .pub-head .dot-live{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px var(--green-2)}
+
+  /* ---------- toast / modal ---------- */
+  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,140%);visibility:hidden;background:#111827;color:#fff;padding:13px 20px;border-radius:14px;font-size:14px;font-weight:600;box-shadow:0 14px 40px rgba(0,0,0,.28);z-index:100;transition:transform .35s cubic-bezier(.2,.9,.3,1.2);display:flex;align-items:center;gap:10px;max-width:90vw}
+  .toast.show{transform:translate(-50%,0);visibility:visible}
+  .toast .ok{color:#54e08a;font-size:16px}
+  .overlay{position:fixed;inset:0;background:rgba(17,24,39,.45);backdrop-filter:blur(3px);display:none;place-items:center;z-index:80;padding:20px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .overlay.open{display:grid}
+  .modal{background:#fff;border-radius:20px;max-width:430px;width:100%;padding:24px;box-shadow:0 30px 80px rgba(0,0,0,.3);animation:pop .25s ease-out}
+  @keyframes pop{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}
+  .modal h3{margin:0 0 8px;font-size:19px;letter-spacing:-.3px}
+  .modal p{margin:0 0 16px;color:var(--ink-2);font-size:14px;line-height:1.5}
+  .modal .row > *{text-align:center;padding:12px;border-radius:12px}
+
+  /* ---------- profile modal ---------- */
+  .overlay.wide .modal{max-width:560px}
+  .prof-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}
+  .prof-head .avatar{width:58px;height:58px;font-size:22px}
+  .prof-name{font-size:19px;font-weight:800;letter-spacing:-.4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .prof-meta{color:var(--ink-3);font-size:13px;margin-top:3px;line-height:1.5}
+  .prof-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+  .prof-stat{background:#f6f8fc;border:1px solid var(--line);border-radius:12px;padding:9px 10px;text-align:center}
+  .prof-stat b{display:block;font-size:16px;letter-spacing:-.3px}
+  .prof-stat span{font-size:10.5px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.3px}
+  .prof-section{font-size:12px;font-weight:800;color:var(--ink-3);text-transform:uppercase;letter-spacing:.5px;margin:16px 0 8px}
+  .review{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .review:last-child{border-bottom:0}
+  .review .avatar{width:34px;height:34px;font-size:13px}
+  .review-body{flex:1;min-width:0}
+  .review-top{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;flex-wrap:wrap}
+  .review-top .stars{font-size:12px;color:#b8860b}
+  .review-top .when{font-weight:500;color:var(--ink-3);font-size:11.5px;margin-left:auto}
+  .review-text{font-size:13px;color:var(--ink-2);line-height:1.45;margin-top:3px}
+  .review-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+  .car-row{display:flex;gap:10px;align-items:center;background:#f6f8fc;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13.5px}
+  .car-row b{font-weight:700}
+  .rate-stars{display:flex;gap:4px;justify-content:center;margin:6px 0 14px}
+  .rate-stars button{font-size:30px;line-height:1;color:#dbe0ea;transition:.12s}
+  .rate-stars button.on{color:#ffb703}
+  .rate-stars button:hover{transform:scale(1.12)}
+  .modal-actions{display:flex;gap:9px;margin-top:16px;flex-wrap:wrap}
+  .modal-actions button{flex:1 1 130px;text-align:center;padding:12px 14px;border-radius:12px;font-weight:700;font-size:13.5px;white-space:nowrap}
+
+  /* ---------- chat ---------- */
+  .chat-list{margin-top:8px}
+  .chat-row{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:14px;background:#fff;margin-bottom:9px;cursor:pointer;transition:.15s}
+  .chat-row:hover{border-color:#c7d0e8;box-shadow:var(--shadow-sm)}
+  .chat-row .avatar{width:42px;height:42px;font-size:15px}
+  .chat-info{flex:1;min-width:0}
+  .chat-info .nm{font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .chat-info .nm .badge{font-style:normal;font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:6px}
+  .chat-last{font-size:12.5px;color:var(--ink-3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:320px}
+  .chat-unread{min-width:20px;height:20px;border-radius:10px;background:var(--accent);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 6px}
+
+  .chat-panel{position:fixed;inset:0;z-index:90;background:rgba(17,24,39,.42);backdrop-filter:blur(3px);display:none;place-items:center;padding:18px}
+  .chat-panel.open{display:grid}
+  .chat-box{background:#fff;border-radius:20px;width:100%;max-width:460px;height:min(660px,92vh);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+  .chat-head{display:flex;gap:11px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+  .chat-head .avatar{width:40px;height:40px;font-size:15px}
+  .chat-head .nm{font-weight:700;font-size:15px;line-height:1.2}
+  .chat-head .sub{font-size:12px;color:var(--ink-3);margin-top:2px}
+  .chat-close{margin-left:auto;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--ink-2);font-size:18px}
+  .chat-close:hover{background:#f2f4f9}
+  .chat-status{padding:9px 16px;background:#f6f8fc;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--ink-2);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .chat-status .dot-s{width:7px;height:7px;border-radius:50%;background:var(--yellow, #ffb703);flex:0 0 auto}
+  .chat-status b{font-weight:700}
+  .chat-msgs{flex:1;overflow-y:auto;padding:14px 16px;background:#f7f9fc;display:flex;flex-direction:column;gap:8px}
+  .msg{max-width:82%;padding:9px 12px;border-radius:14px;font-size:13.5px;line-height:1.45;position:relative;word-wrap:break-word}
+  .msg.in{background:#fff;border:1px solid var(--line);border-bottom-left-radius:5px;align-self:flex-start}
+  .msg.out{background:var(--accent);color:#fff;border-bottom-right-radius:5px;align-self:flex-end}
+  .msg .mt{display:block;font-size:10px;opacity:.65;margin-top:3px;text-align:right}
+  .msg.sys{align-self:center;background:#eef1f7;color:var(--ink-2);font-size:12px;max-width:92%;text-align:center;border-radius:10px}
+  .chat-input{display:flex;gap:8px;padding:11px 12px;border-top:1px solid var(--line);background:#fff}
+  .chat-input input{flex:1;padding:11px 13px;border-radius:12px;border:1.5px solid var(--line);background:#fbfcfe;outline:none;font-size:14px}
+  .chat-input input:focus{border-color:var(--accent);background:#fff}
+  .chat-send{width:44px;height:44px;border-radius:12px;background:var(--accent);color:#fff;font-size:16px;display:grid;place-items:center;flex:0 0 auto}
+  .chat-send:hover{background:#2649d6}
+  .chat-actions{display:flex;gap:8px;padding:0 12px 12px;flex-wrap:wrap}
+  .chat-actions button{flex:1;min-width:120px;padding:9px;border-radius:11px;font-size:12.5px;font-weight:700;border:1px solid var(--line);color:var(--ink-2);background:#fff}
+  .chat-actions button.ok{background:var(--green-2);border-color:#bfe8cd;color:var(--green)}
+  .chat-actions button.danger{background:var(--red-2);border-color:#f7cdcd;color:var(--red)}
+
+  .demo-banner{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff8e1;border-bottom:1px solid #f2e2b0;color:#7a5c00;font-size:12.5px;font-weight:600;padding:8px 44px;text-align:center;position:relative;z-index:45}
+  .demo-banner button{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:#7a5c00;font-size:14px;width:28px;height:28px;border-radius:8px}
+  .demo-banner button:hover{background:rgba(122,92,0,.08)}
+
+  .footer-note{max-width:1300px;margin:0 auto;padding:0 22px 40px;color:var(--ink-3);font-size:12.5px;line-height:1.6}
+
+  @media (max-width:760px){
+    .nav{display:none}
+    .topbar-right .ghost{display:none}
+    .topbar-in{padding:10px 14px}
+    .logo small{display:none}
+    .hero h1{font-size:25px;letter-spacing:-.6px}
+    .hero p{font-size:14px}
+    .page{padding:18px 14px 60px}
+    .card-pad{padding:16px}
+    .map-wrap{height:340px}
+    .map-panel{position:static}
+    .form-foot{flex-direction:column;align-items:stretch;text-align:center}
+    .form-foot .primary{margin-left:0;width:100%}
+    .trip{flex-wrap:wrap}
+    .trip-side{width:100%;flex-direction:row;justify-content:space-between;align-items:center;margin-top:6px}
+    .price span{display:inline;margin-left:4px}
+    .stat b{font-size:15px}
+    .map-legend{display:none}
+    .overlay{place-items:start center;padding:12px}
+    .modal{max-height:none;margin:0 auto}
+    .prof-stats{grid-template-columns:1fr 1fr}
+    .modal-actions button{flex:1 1 100%}
+    .chat-box{max-width:none;height:100%;border-radius:16px}
+    .chat-panel{padding:10px}
+    .review-top .when{margin-left:0}
+    .chat-last{max-width:210px}
+  }
+</style>
+</head>
+<body>
+
+<div class="demo-banner" id="demoBanner">
+  <span>Демо-версия 0.3: данные хранятся только в вашем браузере, реальных пользователей пока нет</span>
+  <button id="demoBannerClose" aria-label="Скрыть">✕</button>
+</div>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="logo"><div class="logo-mark">↗</div><div>Попутчик<small>Москва · город и Подмосковье</small></div></div>
+    <nav class="nav">
+      <button data-view="search" class="active">Найти поездку</button>
+      <button data-view="publish">Предложить поездку</button>
+      <button data-view="chats">Сообщения <span id="chatCount"></span></button>
+      <button data-view="mine">Мои поездки <span id="tripCount"></span></button>
+    </nav>
+    <div class="topbar-right">
+      <button class="ghost" id="btnProfile">Алексей М.</button>
+      <button class="primary" id="btnTopAction">Разместить поездку</button>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+  <div class="hero">
+    <h1 id="heroTitle">До работы и обратно — с попутчиком</h1>
+    <p id="heroSub">Попутчики внутри Москвы и Подмосковья: найдите поездку на нужное время или возьмите пассажиров в свою машину. Междугородние направления никуда не делись — переключаются в поиске.</p>
+  </div>
+
+  <div class="layout">
+    <!-- ================= LEFT COLUMN ================= -->
+    <section id="leftCol">
+
+      <!-- ---------- SEARCH VIEW ---------- -->
+      <div id="viewSearch">
+        <div class="card card-pad">
+          <div class="step-head">
+            <div class="step-num">⌕</div>
+            <h2>Куда поедем?</h2>
+            <span id="scopeHint">по Москве</span>
+          </div>
+
+          <div class="row" style="position:relative">
+            <div class="field route-field">
+              <label>Откуда</label>
+              <div class="dot"></div>
+              <input class="input" id="sFrom" placeholder="Метро, адрес, ТЦ" autocomplete="off" />
+              <div class="suggestions" id="sFromSug"></div>
+            </div>
+            <div class="field route-field">
+              <label>Куда</label>
+              <div class="dot b"></div>
+              <input class="input" id="sTo" placeholder="Метро, адрес, ТЦ" autocomplete="off" />
+              <div class="suggestions" id="sToSug"></div>
+            </div>
+            <button class="swap" id="btnSwap" title="Поменять местами">⇅</button>
+          </div>
+
+          <div class="quick" id="quickPairs">
+            <button data-f="Химки" data-t="Москва-Сити">Химки → Сити</button>
+            <button data-f="Тёплый Стан" data-t="Лубянка">Тёплый Стан → центр</button>
+            <button data-f="Мытищи" data-t="Комсомольская">Мытищи → вокзалы</button>
+            <button data-f="Строгино" data-t="Аэропорт Шереметьево">В Шереметьево</button>
+          </div>
+
+          <div class="row" style="margin-top:12px">
+            <div class="field">
+              <label>Когда</label>
+              <input class="input" id="sWhen" type="datetime-local" />
+            </div>
+            <div class="field">
+              <label>Готов подождать</label>
+              <div class="chips" id="waitChips">
+                <button class="chip on" data-w="15">±15 мин</button>
+                <button class="chip" data-w="30">±30 мин</button>
+                <button class="chip" data-w="60">±1 час</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <label>Сколько мест</label>
+              <div class="stepper">
+                <button id="sSeatMinus">−</button>
+                <span id="sSeatVal">1</span>
+                <button id="sSeatPlus">+</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>Направление поиска</label>
+              <div class="chips" id="scopeChips">
+                <button class="chip on" data-scope="city">По городу</button>
+                <button class="chip" data-scope="intercity">Междугородние</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-foot">
+            <div class="hint">Цены — за место в машине.<br/>Оплата на месте или по договорённости.</div>
+            <button class="primary" id="btnSearch">Найти попутчиков</button>
+          </div>
+        </div>
+
+        <div class="card card-pad" style="margin-top:16px">
+          <div class="results-head">
+            <h2 id="resTitle">Ближайшие поездки</h2>
+            <span class="cnt" id="resCount">0</span>
+            <div class="sort">
+              <span>Сортировка:</span>
+              <button data-sort="match" class="on">по пути</button>
+              <button data-sort="time">по времени</button>
+              <button data-sort="price">по цене</button>
+            </div>
+          </div>
+          <div id="results"></div>
+        </div>
+      </div>
+
+      <!-- ---------- PUBLISH VIEW ---------- -->
+      <div id="viewPublish" style="display:none">
+        <div class="card card-pad">
+          <div class="step-head">
+            <div class="step-num">1</div>
+            <h2>Маршрут по городу</h2>
+            <span id="routeHint">укажите откуда и куда</span>
+          </div>
+
+          <div class="row" style="position:relative">
+            <div class="field route-field">
+              <label>Откуда</label>
+              <div class="dot"></div>
+              <input class="input" id="pFrom" placeholder="Метро, адрес, район" autocomplete="off" />
+              <div class="suggestions" id="pFromSug"></div>
+            </div>
+            <div class="field route-field">
+              <label>Куда</label>
+              <div class="dot b"></div>
+              <input class="input" id="pTo" placeholder="Метро, адрес, район" autocomplete="off" />
+              <div class="suggestions" id="pToSug"></div>
+            </div>
+            <button class="swap" id="btnSwapPublish" title="Поменять местами">⇅</button>
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <label>Дата и время выезда</label>
+              <input class="input" id="pWhen" type="datetime-local" />
+            </div>
+            <div class="field">
+              <label>Как часто</label>
+              <div class="chips" id="repeatChips">
+                <button class="chip on" data-r="once">Разово</button>
+                <button class="chip" data-r="weekdays">По будням</button>
+                <button class="chip" data-r="weekends">По выходным</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-head" style="margin-top:22px">
+            <div class="step-num">2</div>
+            <h2>Места и цена</h2>
+            <span>городской тариф</span>
+          </div>
+
+          <div class="row-3">
+            <div class="field">
+              <label>Свободных мест</label>
+              <div class="stepper">
+                <button id="pSeatMinus">−</button>
+                <span id="pSeatVal">2</span>
+                <button id="pSeatPlus">+</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>Цена за место, ₽</label>
+              <input class="input" id="pPrice" type="number" min="0" step="50" value="200" />
+              <div class="quick" id="priceHints">
+                <button data-p="150">150</button><button data-p="200">200</button>
+                <button data-p="250">250</button><button data-p="350">350</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>Пункт сбора</label>
+              <div class="chips" id="pickupChips">
+                <button class="chip on" data-pk="metro">У метро</button>
+                <button class="chip" data-pk="address">По адресу</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Комфорт в машине</label>
+            <div class="chips" id="comfortChips">
+              <button class="chip on" data-c="ac">Кондиционер</button>
+              <button class="chip on" data-c="quiet">Без разговоров</button>
+              <button class="chip" data-c="animals">Можно с животными</button>
+              <button class="chip" data-c="luggage">Багажник свободен</button>
+              <button class="chip" data-c="child">Детское кресло</button>
+              <button class="chip" data-c="charge">Зарядка для телефона</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Комментарий попутчикам</label>
+            <textarea class="input" id="pNote" placeholder="Встречаюсь у выхода №3 метро, выезжаю ровно в 8:20. В машине есть вода и зарядки."></textarea>
+          </div>
+
+          <div class="form-foot">
+            <div class="hint">Публикация бесплатна.<br/>Пассажиры бронируют место, вы подтверждаете.</div>
+            <button class="primary" id="btnPublish">Опубликовать поездку</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- CHATS VIEW ---------- -->
+      <div id="viewChats" style="display:none">
+        <div class="card card-pad">
+          <div class="pub-head">💬 Переписка с водителями <span class="mini" id="chatListCount">0</span></div>
+          <div class="chat-list" id="chatList"></div>
+        </div>
+      </div>
+
+      <!-- ---------- MINE VIEW ---------- -->
+      <div id="viewMine" style="display:none">
+        <div class="card card-pad">
+          <div class="pub-head"><span class="dot-live"></span> Я водитель — опубликованные поездки <span class="mini" id="driverCount">0</span></div>
+          <div id="driverList"></div>
+        </div>
+        <div class="card card-pad" style="margin-top:16px">
+          <div class="pub-head">🎫 Я пассажир — забронированные места <span class="mini" id="bookingCount">0</span></div>
+          <div id="bookingList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= RIGHT: MAP ================= -->
+    <aside class="map-panel">
+      <div class="map-wrap">
+        <div id="map">
+          <svg id="moscowMap" viewBox="0 0 440 420" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;display:block"></svg>
+        </div>
+        <div class="map-legend">
+          <div><i style="background:#2f5bff"></i>ваш маршрут</div>
+          <div><i style="background:#12a150"></i>попутчики</div>
+          <div><i style="background:#c9d3e3"></i>МКАД</div>
+        </div>
+        <div class="map-badge" id="mapBadge">Схема Москвы · <b>Яндекс Карты — на финале</b></div>
+      </div>
+
+      <div class="map-stats">
+        <div class="stat"><div>По городу</div><b id="stDistance">—</b></div>
+        <div class="stat"><div>В пути</div><b id="stDuration">—</b></div>
+        <div class="stat"><div>За место</div><b id="stPrice">—</b></div>
+      </div>
+
+      <div class="card card-pad" style="margin-top:12px">
+        <div class="results-head" style="margin-bottom:10px">
+          <h2 style="font-size:14.5px" id="mapCardTitle">Сводка по поездке</h2>
+          <span class="tag mini" id="previewTag" style="margin-left:auto;display:none">черновик</span>
+        </div>
+        <div id="tripPreview"></div>
+        <div id="summaryRows"></div>
+        <div class="hint" id="netHint" style="margin-top:10px"></div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<div class="footer-note" id="footerNote">
+  Демо-версия 0.2 · городской сценарий для Москвы. Схема на карте нарисована вручную (метро, МКАД, ТТК, река),
+  чтобы предпросмотр работал без внешних скриптов. Реальный JavaScript API Яндекс Карт подключается в самом конце — перед продакшеном.
+</div>
+
+<div class="chat-panel" id="chatPanel">
+  <div class="chat-box">
+    <div class="chat-head">
+      <div class="avatar" id="chatAvatar">?</div>
+      <div>
+        <div class="nm" id="chatName">Водитель</div>
+        <div class="sub" id="chatSub"></div>
+      </div>
+      <button class="chat-close" id="chatClose">✕</button>
+    </div>
+    <div class="chat-status" id="chatStatus"></div>
+    <div class="chat-msgs" id="chatMsgs"></div>
+    <div class="chat-actions" id="chatActions"></div>
+    <div class="chat-input">
+      <input id="chatInput" placeholder="Написать сообщение…" autocomplete="off" />
+      <button class="chat-send" id="chatSend">➤</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span class="ok">✓</span><span id="toastText">Готово</span></div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h3 id="modalTitle">Готово</h3>
+    <p id="modalText"></p>
+    <div class="row">
+      <button class="ghost" id="modalClose">Позже</button>
+      <button class="primary" id="modalGo">К поездкам</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   КОНФИГ (Яндекс Карты подключим перед продакшеном)
+   window.YMAPS_API_KEY = 'ваш-ключ';
+   ============================================================ */
+window.YMAPS_API_KEY = '';
+
+/* ============================================================
+   ДАННЫЕ: метро Москвы (приблизительные координаты станций)
+   ============================================================ */
+const LINES = [
+  { name:'Сокольническая', color:'#E42313', st:[
+    ['Саларьево',55.6222,37.4219],['Румянцево',55.6330,37.4417],['Тропарёво',55.6455,37.4730],
+    ['Юго-Западная',55.6633,37.4828],['Проспект Вернадского',55.6772,37.5058],['Университет',55.6922,37.5342],
+    ['Воробьёвы горы',55.7108,37.5592],['Спортивная',55.7233,37.5636],['Фрунзенская',55.7272,37.5794],
+    ['Парк культуры',55.7355,37.5939],['Кропоткинская',55.7454,37.6036],['Библиотека им. Ленина',55.7517,37.6108],
+    ['Охотный Ряд',55.7566,37.6165],['Лубянка',55.7600,37.6275],['Чистые пруды',55.7644,37.6389],
+    ['Красные Ворота',55.7692,37.6489],['Комсомольская',55.7755,37.6558],['Красносельская',55.7794,37.6664],
+    ['Сокольники',55.7892,37.6794],['Преображенская площадь',55.7962,37.7130],['Черкизовская',55.8038,37.7450],
+    ['Бульвар Рокоссовского',55.8148,37.7330]
+  ]},
+  { name:'Замоскворецкая', color:'#2B8A3E', st:[
+    ['Ховрино',55.8790,37.4820],['Беломорская',55.8660,37.4830],['Речной вокзал',55.8360,37.4840],
+    ['Водный стадион',55.8400,37.4870],['Войковская',55.8193,37.4985],['Сокол',55.8050,37.5082],
+    ['Аэропорт',55.7992,37.5318],['Динамо',55.7894,37.5595],['Белорусская',55.7765,37.5824],
+    ['Маяковская',55.7700,37.5956],['Тверская',55.7650,37.6054],['Театральная',55.7585,37.6175],
+    ['Новокузнецкая',55.7427,37.6289],['Павелецкая',55.7310,37.6358],['Автозаводская',55.7068,37.6570],
+    ['Технопарк',55.6930,37.6640],['Коломенская',55.6782,37.6642],['Каширская',55.6552,37.6480],
+    ['Кантемировская',55.6335,37.6542],['Царицыно',55.6213,37.6692],['Орехово',55.6120,37.6950],
+    ['Домодедовская',55.6104,37.7188],['Красногвардейская',55.6130,37.7430],['Алма-Атинская',55.6330,37.7660]
+  ]},
+  { name:'Арбатско-Покровская', color:'#0F5FBF', st:[
+    ['Пятницкое шоссе',55.8560,37.3540],['Митино',55.8450,37.3620],['Волоколамская',55.8350,37.3820],
+    ['Мякинино',55.8250,37.3850],['Строгино',55.8035,37.4030],['Крылатское',55.7565,37.4080],
+    ['Молодёжная',55.7405,37.4160],['Кунцевская',55.7305,37.4460],['Славянский бульвар',55.7295,37.4705],
+    ['Парк Победы',55.7360,37.5165],['Киевская',55.7435,37.5655],['Смоленская',55.7478,37.5820],
+    ['Арбатская',55.7520,37.6010],['Площадь Революции',55.7566,37.6222],['Курская',55.7580,37.6590],
+    ['Бауманская',55.7722,37.6792],['Электрозаводская',55.7815,37.7040],['Семёновская',55.7835,37.7190],
+    ['Партизанская',55.7885,37.7510],['Щёлковская',55.8090,37.7980]
+  ]},
+  { name:'Кольцевая', color:'#973C13', st:[
+    ['Киевская',55.7435,37.5655],['Краснопресненская',55.7600,37.5640],['Белорусская',55.7765,37.5824],
+    ['Новослободская',55.7798,37.5960],['Проспект Мира',55.7795,37.6330],['Комсомольская',55.7755,37.6558],
+    ['Курская',55.7580,37.6590],['Таганская',55.7395,37.6540],['Павелецкая',55.7310,37.6358],
+    ['Добрынинская',55.7290,37.6220],['Октябрьская',55.7290,37.6110],['Парк культуры',55.7355,37.5939],
+    ['Киевская',55.7435,37.5655]
+  ]},
+  { name:'Калужско-Рижская', color:'#F5861F', st:[
+    ['Медведково',55.8880,37.6570],['Бабушкинская',55.8690,37.6640],['Свиблово',55.8550,37.6390],
+    ['Ботанический сад',55.8450,37.6350],['ВДНХ',55.8210,37.6410],['Алексеевская',55.8085,37.6390],
+    ['Рижская',55.7930,37.6360],['Проспект Мира',55.7795,37.6330],['Сухаревская',55.7720,37.6280],
+    ['Тургеневская',55.7655,37.6370],['Китай-город',55.7555,37.6315],['Третьяковская',55.7405,37.6265],
+    ['Октябрьская',55.7290,37.6110],['Шаболовская',55.7185,37.6080],['Ленинский проспект',55.7075,37.5860],
+    ['Академическая',55.6880,37.5725],['Профсоюзная',55.6780,37.5620],['Новые Черёмушки',55.6700,37.5540],
+    ['Калужская',55.6570,37.5330],['Беляево',55.6425,37.5270],['Коньково',55.6325,37.5190],
+    ['Тёплый Стан',55.6185,37.5065],['Ясенево',55.6060,37.5330],['Новоясеневская',55.6015,37.5550]
+  ]},
+  { name:'Таганско-Краснопресненская', color:'#8E479B', st:[
+    ['Планерная',55.8610,37.4360],['Сходненская',55.8490,37.4400],['Тушинская',55.8270,37.4370],
+    ['Спартак',55.8180,37.4350],['Щукинская',55.8090,37.4660],['Октябрьское поле',55.7930,37.4930],
+    ['Полежаевская',55.7775,37.5170],['Беговая',55.7720,37.5500],['Улица 1905 года',55.7620,37.5620],
+    ['Баррикадная',55.7600,37.5810],['Пушкинская',55.7655,37.6055],['Кузнецкий мост',55.7605,37.6240],
+    ['Китай-город',55.7555,37.6315],['Таганская',55.7395,37.6540],['Пролетарская',55.7320,37.6670],
+    ['Волгоградский проспект',55.7255,37.6870],['Кузьминки',55.7055,37.7660],['Рязанский проспект',55.7160,37.7910],
+    ['Выхино',55.7155,37.8170],['Жулебино',55.6900,37.8500],['Котельники',55.6740,37.8600]
+  ]},
+  { name:'Серпуховско-Тимирязевская', color:'#8a8f99', st:[
+    ['Алтуфьево',55.8970,37.5870],['Бибирево',55.8820,37.6040],['Отрадное',55.8640,37.6040],
+    ['Владыкино',55.8470,37.5880],['Петровско-Разумовская',55.8360,37.5750],['Тимирязевская',55.8180,37.5760],
+    ['Дмитровская',55.8070,37.5820],['Савёловская',55.7920,37.5880],['Менделеевская',55.7810,37.5990],
+    ['Цветной бульвар',55.7705,37.6205],['Чеховская',55.7645,37.6100],['Боровицкая',55.7505,37.6025],
+    ['Полянка',55.7365,37.6190],['Серпуховская',55.7265,37.6250],['Тульская',55.7090,37.6220],
+    ['Нагатинская',55.6830,37.6215],['Нагорная',55.6725,37.6100],['Нахимовский проспект',55.6625,37.6055],
+    ['Севастопольская',55.6525,37.6000],['Чертановская',55.6405,37.6060],['Южная',55.6225,37.6090],
+    ['Пражская',55.6115,37.6035],['Улица Академика Янгеля',55.5950,37.6000],['Аннино',55.5830,37.5960],
+    ['Бульвар Дмитрия Донского',55.5720,37.5760]
+  ]},
+  { name:'Люблинско-Дмитровская', color:'#A5C93B', st:[
+    ['Селигерская',55.8640,37.5480],['Верхние Лихоборы',55.8510,37.5490],['Окружная',55.8430,37.5480],
+    ['Фонвизинская',55.8220,37.5900],['Бутырская',55.8000,37.6010],['Марьина Роща',55.7930,37.6100],
+    ['Достоевская',55.7810,37.6140],['Трубная',55.7665,37.6200],['Сретенский бульвар',55.7655,37.6310],
+    ['Чкаловская',55.7590,37.6580],['Римская',55.7460,37.6780],['Крестьянская застава',55.7325,37.6660],
+    ['Дубровка',55.7180,37.6770],['Кожуховская',55.7070,37.6860],['Печатники',55.6935,37.7290],
+    ['Волжская',55.6905,37.7550],['Люблино',55.6745,37.7620],['Братиславская',55.6600,37.7460],
+    ['Марьино',55.6490,37.7430],['Борисово',55.6320,37.7440],['Шипиловская',55.6210,37.7430],
+    ['Зябликово',55.6125,37.7450]
+  ]},
+  { name:'Большая кольцевая', color:'#2FB3C9', st:[
+    ['Деловой центр',55.7490,37.5390],['Хорошёвская',55.7770,37.5070],['ЦСКА',55.7870,37.5330],
+    ['Савёловская',55.7920,37.5880],['Марьина Роща',55.7930,37.6100],['Рижская',55.7930,37.6360],
+    ['Сокольники',55.7892,37.6794],['Электрозаводская',55.7815,37.7040],['Лефортово',55.7660,37.6930],
+    ['Авиамоторная',55.7225,37.7170],['Нижегородская',55.7310,37.7300],['Текстильщики',55.7090,37.7320],
+    ['Печатники',55.6935,37.7290],['Нагатинский Затон',55.6830,37.6750],['Кленовый бульвар',55.6730,37.6870],
+    ['Каширская',55.6552,37.6480],['Воронцовская',55.6600,37.5400],['Новаторская',55.6750,37.5220],
+    ['Проспект Вернадского',55.6772,37.5058],['Мичуринский проспект',55.6900,37.4880],
+    ['Аминьевская',55.7000,37.4700],['Давыдково',55.7250,37.4600],['Кунцевская',55.7305,37.4460]
+  ]}
+];
+
+/* не-метро точки притяжения */
+const PLACES = [
+  ['Аэропорт Шереметьево',55.9736,37.4125,'airport'],
+  ['Аэропорт Внуково',55.5915,37.2615,'airport'],
+  ['Аэропорт Домодедово',55.4088,37.9063,'airport'],
+  ['Москва-Сити',55.7495,37.5390,'place'],
+  ['МГУ',55.7020,37.5300,'place'],
+  ['Сколково',55.6975,37.3600,'place'],
+  ['ВДНХ',55.8260,37.6370,'place'],
+  ['Парк Горького',55.7300,37.6010,'place'],
+  ['Лужники',55.7155,37.5530,'place'],
+  ['Крокус Сити Холл',55.8230,37.3900,'place'],
+  ['ТЦ Авиапарк',55.7900,37.5330,'place'],
+  ['ТЦ Метрополис',55.8190,37.4900,'place'],
+  ['ТЦ Columbus',55.6130,37.6770,'place'],
+  ['ТЦ Vegas Кунцево',55.7270,37.4100,'place'],
+  ['ТЦ Афимолл Сити',55.7500,37.5390,'place'],
+  ['ТЦ Европейский',55.7450,37.5660,'place'],
+  ['ТЦ Галерея',55.7620,37.6320,'place'],
+  ['Павелецкий вокзал',55.7300,37.6390,'train'],
+  ['Курский вокзал',55.7570,37.6620,'train'],
+  ['Белорусский вокзал',55.7770,37.5800,'train'],
+  ['Киевский вокзал',55.7435,37.5670,'train'],
+  ['Ленинградский вокзал',55.7760,37.6560,'train'],
+  ['Восточный вокзал',55.8060,37.7460,'train'],
+  ['Казанский вокзал',55.7745,37.6570,'train'],
+  ['Савёловский вокзал',55.7930,37.5890,'train']
+];
+
+/* города и ближнее Подмосковье */
+const TOWNS = [
+  ['Химки',55.8890,37.4450],['Красногорск',55.8310,37.3300],['Одинцово',55.6780,37.2770],
+  ['Мытищи',55.9110,37.7300],['Королёв',55.9140,37.8250],['Люберцы',55.6760,37.8930],
+  ['Балашиха',55.7970,37.9400],['Реутов',55.7600,37.8580],['Видное',55.5530,37.7050],
+  ['Домодедово',55.4400,37.7620],['Подольск',55.4310,37.5450],['Зеленоград',55.9930,37.1900],
+  ['Троицк',55.4850,37.3050],['Барвиха',55.7400,37.2700],['Некрасовка',55.6900,37.9300]
+];
+
+/* междугородние направления (второстепенный режим) */
+const CITIES = [
+  ['Москва',55.7558,37.6173],['Санкт-Петербург',59.9343,30.3351],['Тверь',56.8587,35.9176],
+  ['Тула',54.1961,37.6182],['Калуга',54.5138,36.2612],['Владимир',56.1290,40.4071],
+  ['Ярославль',57.6261,39.8845],['Нижний Новгород',56.3269,44.0059],['Рязань',54.6269,39.6916],
+  ['Казань',55.7963,49.1088],['Смоленск',54.7818,32.0401],['Воронеж',51.6720,39.1843]
+];
+
+/* ---------- единый справочник точек ---------- */
+const POINTS = [];
+LINES.forEach(l => l.st.forEach(([name, lat, lon]) => {
+  POINTS.push({name, lat, lon, kind:'metro', line:l.name, color:l.color, sub:'Метро · ' + l.name});
+}));
+PLACES.forEach(([name, lat, lon, kind]) => {
+  POINTS.push({name, lat, lon, kind, sub:
+    kind === 'airport' ? 'Аэропорт' : kind === 'train' ? 'Вокзал' : 'Точка притяжения'});
+});
+TOWNS.forEach(([name, lat, lon]) => POINTS.push({name, lat, lon, kind:'town', sub:'Подмосковье'}));
+CITIES.forEach(([name, lat, lon]) => POINTS.push({name, lat, lon, kind:'city', sub:'Междугороднее'}));
+
+/* уникальные названия (метро приоритетнее) */
+const BY_NAME = new Map();
+POINTS.forEach(p => { if (!BY_NAME.has(p.name.toLowerCase())) BY_NAME.set(p.name.toLowerCase(), p); });
+const findPoint = raw => BY_NAME.get(String(raw || '').toLowerCase().trim()) || null;
+
+/* ---------- мок-поездки: по городу ---------- */
+const CITY_TRIPS = [
+  {drv:'Игорь К.', rating:4.9, trips:214, car:'BMW 3, чёрный', from:'Медведково', to:'Москва-Сити', t:'08:10', price:350, seats:2, tags:['ac','quiet'], womenOnly:false},
+  {drv:'Марина С.', rating:4.8, trips:132, car:'Kia Rio, белый', from:'Планерная', to:'Белорусская', t:'08:25', price:250, seats:1, tags:['ac','charge'], womenOnly:true},
+  {drv:'Дмитрий П.', rating:5.0, trips:307, car:'Skoda Octavia, серый', from:'Юго-Западная', to:'Лубянка', t:'08:20', price:300, seats:3, tags:['ac','luggage'], womenOnly:false},
+  {drv:'Олег В.', rating:4.7, trips:88, car:'Hyundai Solaris, синий', from:'Тёплый Стан', to:'Павелецкая', t:'08:35', price:280, seats:2, tags:['quiet'], womenOnly:false},
+  {drv:'Артём Л.', rating:4.6, trips:51, car:'Lada Vesta, белый', from:'Выхино', to:'Курская', t:'08:15', price:260, seats:3, tags:['charge'], womenOnly:false},
+  {drv:'Сергей М.', rating:4.9, trips:420, car:'Toyota Camry, чёрный', from:'Химки', to:'Динамо', t:'08:05', price:200, seats:2, tags:['ac','quiet','luggage'], womenOnly:false},
+  {drv:'Наталья Р.', rating:4.8, trips:167, car:'VW Polo, красный', from:'Одинцово', to:'Киевская', t:'08:30', price:220, seats:1, tags:['ac'], womenOnly:true},
+  {drv:'Павел Н.', rating:4.5, trips:39, car:'Renault Logan, серый', from:'Мытищи', to:'Комсомольская', t:'08:00', price:230, seats:3, tags:['luggage'], womenOnly:false},
+  {drv:'Роман Т.', rating:4.8, trips:203, car:'Kia K5, белый', from:'Балашиха', to:'Электрозаводская', t:'08:40', price:240, seats:2, tags:['ac','charge'], womenOnly:false},
+  {drv:'Илья Г.', rating:4.7, trips:96, car:'Skoda Rapid, серебристый', from:'Люблино', to:'Чистые пруды', t:'08:45', price:270, seats:1, tags:['quiet'], womenOnly:false},
+  {drv:'Виктор А.', rating:4.9, trips:512, car:'Nissan Qashqai, чёрный', from:'Строгино', to:'Аэропорт Шереметьево', t:'07:50', price:600, seats:2, tags:['ac','luggage'], womenOnly:false},
+  {drv:'Анна К.', rating:5.0, trips:141, car:'Hyundai Creta, голубой', from:'Царицыно', to:'МГУ', t:'08:25', price:260, seats:2, tags:['ac'], womenOnly:true},
+  {drv:'Кирилл Ж.', rating:4.7, trips:74, car:'Ford Focus, синий', from:'Кузьминки', to:'Москва-Сити', t:'08:20', price:320, seats:2, tags:['charge','quiet'], womenOnly:false},
+  {drv:'Егор Ф.', rating:4.8, trips:255, car:'Hyundai Sonata, чёрный', from:'Аэропорт Внуково', to:'ТЦ Афимолл Сити', t:'08:00', price:400, seats:3, tags:['ac','luggage'], womenOnly:false},
+  {drv:'Юлия Б.', rating:4.9, trips:188, car:'Mazda 3, красный', from:'ВДНХ', to:'Парк Горького', t:'09:00', price:210, seats:2, tags:['ac','charge'], womenOnly:true},
+  {drv:'Максим Ш.', rating:4.6, trips:63, car:'Volkswagen Tiguan, серый', from:'Красногорск', to:'ТЦ Авиапарк', t:'08:15', price:250, seats:3, tags:['child'], womenOnly:false}
+];
+
+/* ---------- профили водителей: о машине, отзывы, статистика ---------- */
+const DRIVER_PROFILES = {
+  'Игорь К.': { age:38, since:2019, km:41200, response:'2 мин', trips:214, rating:4.9,
+    car:{ model:'BMW 3 серии', color:'чёрный', year:2021, plate:'О 441 КМ 77', seats:4, info:'Кожаный салон,климат, AUX' },
+    tags:['Пунктуальный','Аккуратно водит','Тихая машина'],
+    reviews:[
+      {by:'Марина С.', rating:5, when:'вчера', text:'Довёз за 35 минут, доехали по платнику мимо пробок. Очень аккуратно.', tags:['Пунктуальный','Аккуратно водит']},
+      {by:'Дмитрий П.', rating:5, when:'3 дня назад', text:'Выехали ровно по времени, в машине тепло и чисто. Обязательно поеду снова.', tags:['Тихая машина']},
+      {by:'Ольга В.', rating:4, when:'неделю назад', text:'Всё хорошо, но пришлось подождать у метро минут 7.', tags:[]},
+      {by:'Артём Л.', rating:5, when:'2 недели назад', text:'Отзывчивый, довёз прямо до офиса. Рекомендую.', tags:['Аккуратно водит']}
+    ]},
+  'Марина С.': { age:31, since:2021, km:18400, response:'5 мин', trips:132, rating:4.8,
+    car:{ model:'Kia Rio', color:'белый', year:2020, plate:'А 812 СВ 50', seats:4, info:'Детское кресло в багажнике, зарядки USB' },
+    tags:['Только женщины','Вежливость','Чисто в салоне'],
+    reviews:[
+      {by:'Анна К.', rating:5, when:'сегодня', text:'Беру только женские поездки — очень спокойно и комфортно.', tags:['Только женщины','Чисто в салоне']},
+      {by:'Юлия Б.', rating:5, when:'4 дня назад', text:'Всегда предупредит, если задерживается. Приятная в общении.', tags:['Вежливость']},
+      {by:'Наталья Р.', rating:4, when:'2 недели назад', text:'Хорошая поездка, машина чистая, чуть прохладно было.', tags:['Чисто в салоне']}
+    ]},
+  'Сергей М.': { age:45, since:2017, km:68900, response:'1 мин', trips:420, rating:4.9,
+    car:{ model:'Toyota Camry', color:'чёрный', year:2022, plate:'К 305 МК 77', seats:4, info:'Бизнес-класс, вода, климат-контроль' },
+    tags:['Пунктуальный','Помог с багажом','Аккуратно водит'],
+    reviews:[
+      {by:'Павел Н.', rating:5, when:'сегодня', text:'Езжу с Сергеем третий месяц из Химок. Ни одного опоздания.', tags:['Пунктуальный']},
+      {by:'Максим Ш.', rating:5, when:'6 дней назад', text:'Подхватил у самого подъезда, помог с чемоданами.', tags:['Помог с багажом']},
+      {by:'Кирилл Ж.', rating:5, when:'месяц назад', text:'Самая надёжная поездка на маршруте Химки — Динамо.', tags:['Аккуратно водит']}
+    ]}
+};
+
+/* дефолтные отзывы для остальных водителей */
+const DEFAULT_REVIEW_TEXTS = [
+  'Доехали быстро, водитель предупредил за 10 минут до выезда.',
+  'Чисто в машине, музыка негромкая — то, что нужно утром.',
+  'Выехали вовремя, довёз почти до входа в офис.',
+  'Спокойно и безопасно, поеду ещё.',
+  'Немного потолкались в пробке, но водитель честно предупредил.'
+];
+
+/* междугородние мок-поездки */
+const INTERCITY_TRIPS = [
+  {drv:'Алексей М.', rating:4.9, trips:64, car:'Toyota Camry, белый', from:'Москва', to:'Санкт-Петербург', t:'07:30', price:1500, seats:3, tags:['ac','quiet','luggage'], womenOnly:false},
+  {drv:'Ольга Д.', rating:4.8, trips:112, car:'Skoda Octavia, серый', from:'Москва', to:'Тверь', t:'08:00', price:600, seats:2, tags:['ac'], womenOnly:false},
+  {drv:'Никита Е.', rating:4.7, trips:48, car:'Kia Sportage, белый', from:'Москва', to:'Тула', t:'09:15', price:700, seats:3, tags:['luggage'], womenOnly:false},
+  {drv:'Светлана П.', rating:5.0, trips:95, car:'VW Tiguan, синий', from:'Москва', to:'Владимир', t:'08:45', price:800, seats:2, tags:['ac','animals'], womenOnly:true},
+  {drv:'Григорий С.', rating:4.6, trips:31, car:'Lada Granta, серый', from:'Москва', to:'Рязань', t:'07:00', price:650, seats:3, tags:['quiet'], womenOnly:false},
+  {drv:'Мария Л.', rating:4.9, trips:143, car:'Hyundai Tucson, красный', from:'Москва', to:'Нижний Новгород', t:'06:30', price:1800, seats:2, tags:['ac','charge'], womenOnly:false}
+];
+
+/* ============================================================
+   СОСТОЯНИЕ
+   ============================================================ */
+const safeStore = {
+  get(k, dflt){
+    try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : dflt; } catch(e){ return dflt; }
+  },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+
+const state = {
+  view: 'search',
+  scope: 'city',          // city | intercity
+  wait: 15,               // ± минут
+  passengerSeats: 1,
+  sort: 'match',
+  search: { from: null, to: null, when: null },
+  published: [],
+  bookings: [],
+  // публикация
+  p: { from: null, to: null, when: null, seats: 2, price: 200, comfort: ['ac','quiet'], repeat: 'once', pickup: 'metro' },
+  // выбранная поездка для карты
+  selectedTrip: null,
+  // 0.3: чаты и отзывы
+  chats: [],
+  activeChat: null,
+  userReviews: {},
+  lastResults: [],
+  timeEstimate: { distance: 0, duration: 0 }
+};
+
+/* ============================================================
+   УТИЛИТЫ
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const fmt = n => new Intl.NumberFormat('ru-RU').format(Math.round(n));
+const fmtTime = min => {
+  const h = Math.floor(min / 60), m = Math.round(min % 60);
+  return (h ? h + ' ч ' : '') + (m ? m + ' мин' : (h ? '' : '0 мин'));
+};
+const pad = n => String(n).padStart(2, '0');
+const toLocalInput = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const hm = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+
+function haversine(a, b){
+  const R = 6371, dLat = (b.lat - a.lat) * Math.PI/180, dLon = (b.lon - a.lon) * Math.PI/180;
+  const la1 = a.lat * Math.PI/180, la2 = b.lat * Math.PI/180;
+  const h = Math.sin(dLat/2)**2 + Math.cos(la1)*Math.cos(la2)*Math.sin(dLon/2)**2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+/* городская оценка: дорожный коэффициент 1.35, средняя скорость с учётом пробок */
+function estimateCity(a, b){
+  const straight = haversine(a, b);
+  const dist = Math.max(1.2, straight * 1.35 + 0.4);
+  const speed = dist < 6 ? 19 : dist < 15 ? 26 : dist < 40 ? 38 : 52;
+  const duration = Math.max(8, Math.round(dist / speed * 60 + 6));
+  return { dist, duration };
+}
+function distanceToSegment(p, a, b){
+  const toXY = q => [ (q.lon - a.lon) * Math.cos(a.lat*Math.PI/180) * 111.3, (q.lat - a.lat) * 111.3 ];
+  const P = toXY(p), A = [0,0], B = toXY(b);
+  const dx = B[0]-A[0], dy = B[1]-A[1];
+  const len2 = dx*dx + dy*dy || 1;
+  let t = ((P[0]-A[0])*dx + (P[1]-A[1])*dy) / len2;
+  t = Math.max(0, Math.min(1, t));
+  const cx = A[0] + t*dx, cy = A[1] + t*dy;
+  return { dist: Math.hypot(P[0]-cx, P[1]-cy), t };
+}
+function toast(text){
+  $('#toastText').textContent = text;
+  const t = $('#toast'); t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2800);
+}
+const initials = n => n.trim().slice(0, 1).toUpperCase();
+
+/* ============================================================
+   КАРТА МОСКВЫ (SVG, без внешних библиотек)
+   ============================================================ */
+const NS = 'http://www.w3.org/2000/svg';
+const svg = $('#moscowMap');
+const KM_LAT = 111.3, KM_LON = 62.8;
+
+/* базовый бокс: Москва + ближнее МКАД-кольцо */
+const MOSCOW_BOX = { lat0: 55.545, lat1: 55.975, lon0: 37.230, lon1: 38.030 };
+let BOX = { ...MOSCOW_BOX };
+
+function setBoxFor(points){
+  if (!points.length){ BOX = { ...MOSCOW_BOX }; return; }
+  const inside = points.every(p =>
+    p.lat > MOSCOW_BOX.lat0 && p.lat < MOSCOW_BOX.lat1 && p.lon > MOSCOW_BOX.lon0 && p.lon < MOSCOW_BOX.lon1);
+  if (inside){ BOX = { ...MOSCOW_BOX }; return; }
+  // иначе подгоняем под маршрут (междугородний режим)
+  let lat0 = Math.min(...points.map(p => p.lat)), lat1 = Math.max(...points.map(p => p.lat));
+  let lon0 = Math.min(...points.map(p => p.lon)), lon1 = Math.max(...points.map(p => p.lon));
+  const padLat = Math.max((lat1-lat0)*0.35, 0.05), padLon = Math.max((lon1-lon0)*0.35, 0.05);
+  lat0 -= padLat; lat1 += padLat; lon0 -= padLon; lon1 += padLon;
+  const aspect = 440/420;
+  const wKm = (lon1-lon0) * KM_LON, hKm = (lat1-lat0) * KM_LAT;
+  if (wKm/hKm > aspect){
+    const need = wKm/aspect/KM_LAT, extra = (need - (lat1-lat0))/2;
+    lat0 -= extra; lat1 += extra;
+  } else {
+    const need = hKm*aspect/KM_LON, extra = (need - (lon1-lon0))/2;
+    lon0 -= extra; lon1 += extra;
+  }
+  BOX = {lat0, lat1, lon0, lon1};
+}
+function proj(lat, lon){
+  return [
+    (lon - BOX.lon0) / (BOX.lon1 - BOX.lon0) * 440,
+    (BOX.lat1 - lat) / (BOX.lat1 - BOX.lat0) * 420
+  ];
+}
+function el(tag, attrs, parent){
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+const gBase = { layer:null };
+function drawBaseMap(){
+  svg.innerHTML = '';
+  const defs = el('defs', {}, svg);
+  const bg = el('linearGradient', {id:'mbg', x1:0, y1:0, x2:0, y2:1}, defs);
+  el('stop', {offset:'0%', 'stop-color':'#eff3f9'}, bg);
+  el('stop', {offset:'100%', 'stop-color':'#e7edf6'}, bg);
+  const rg = el('linearGradient', {id:'routeGrad', x1:0, y1:0, x2:1, y2:1}, defs);
+  el('stop', {offset:'0%', 'stop-color':'#2f5bff'}, rg);
+  el('stop', {offset:'100%', 'stop-color':'#5a7cff'}, rg);
+  const glow = el('filter', {id:'glow', x:'-60%', y:'-60%', width:'220%', height:'220%'}, defs);
+  el('feGaussianBlur', {stdDeviation:'4', result:'b'}, glow);
+  const m = el('feMerge', {}, glow);
+  el('feMergeNode', {in:'b'}, m); el('feMergeNode', {in:'SourceGraphic'}, m);
+
+  el('rect', {x:0, y:0, width:440, height:420, fill:'url(#mbg)'}, svg);
+
+  const g = el('g', {}, svg); gBase.layer = g;
+
+  /* при сильном отдалении (междугородний режим) не рисуем городскую детализацию */
+  const widthKm = (BOX.lon1 - BOX.lon0) * KM_LON;
+  const detailed = widthKm < 120;
+  if (!detailed){
+    el('rect', {x:0, y:0, width:440, height:420, fill:'#eef2f8'}, g);
+    for (let i=0; i<=12; i++){
+      el('line', {x1: i*38, y1:0, x2: i*38, y2:420, stroke:'#e3e9f2', 'stroke-width':1}, g);
+      el('line', {x1:0, y1: i*38, x2:440, y2: i*38, stroke:'#e3e9f2', 'stroke-width':1}, g);
+    }
+    gBase.routeLayer = el('g', {}, svg);
+    gBase.pinLayer = el('g', {}, svg);
+    gBase.labelLayer = el('g', {}, svg);
+    return;
+  }
+
+  /* парки */
+  const parks = [
+    [[55.856,37.700],[55.870,37.780],[55.834,37.868],[55.800,37.830],[55.822,37.720]],
+    [[55.600,37.545],[55.622,37.585],[55.598,37.622],[55.568,37.578]],
+    [[55.692,37.748],[55.702,37.792],[55.668,37.822],[55.658,37.768]],
+    [[55.790,37.660],[55.802,37.692],[55.780,37.712],[55.772,37.678]],
+    [[55.700,37.548],[55.716,37.570],[55.698,37.586],[55.690,37.560]],
+    [[55.658,37.660],[55.670,37.692],[55.648,37.700],[55.648,37.664]],
+    [[55.610,37.670],[55.626,37.692],[55.608,37.702],[55.598,37.682]],
+    [[55.840,37.470],[55.852,37.492],[55.836,37.500],[55.828,37.478]],
+    [[55.870,37.560],[55.882,37.586],[55.864,37.596],[55.856,37.572]]
+  ];
+  parks.forEach(poly => {
+    el('polygon', {points: poly.map(([la,lo]) => proj(la,lo).join(',')).join(' '),
+                   fill:'#dcecda', stroke:'#cfe3cc', 'stroke-width':1}, g);
+  });
+
+  /* Москва-река */
+  const river = [
+    [55.727,37.400],[55.736,37.450],[55.744,37.505],[55.748,37.545],[55.745,37.570],
+    [55.734,37.600],[55.728,37.620],[55.736,37.650],[55.734,37.685],[55.712,37.706],
+    [55.692,37.700],[55.678,37.682],[55.666,37.700],[55.652,37.716]
+  ];
+  el('path', {d: river.map(([la,lo],i) => (i?'L':'M') + proj(la,lo).join(',')).join(' '),
+              fill:'none', stroke:'#b9d7f2', 'stroke-width':11, 'stroke-linecap':'round', 'stroke-linejoin':'round'}, g);
+  el('path', {d: river.map(([la,lo],i) => (i?'L':'M') + proj(la,lo).join(',')).join(' '),
+              fill:'none', stroke:'#cfe4f7', 'stroke-width':6, 'stroke-linecap':'round'}, g);
+
+  /* радиусы-шоссе */
+  const center = {lat:55.7558, lon:37.6173};
+  const radials = TOWNS.concat([['Аэропорт Шереметьево',55.9736,37.4125]]);
+  radials.forEach(([name, lat, lon]) => {
+    const a = proj(lat, lon), b = proj(center.lat, center.lon);
+    el('line', {x1:a[0], y1:a[1], x2:b[0], y2:b[1], stroke:'#ffffff', 'stroke-width':4.5, opacity:.9}, g);
+  });
+
+  /* МКАД и ТТК */
+  const ring = (rKmX, rKmY, attrs) => {
+    const pts = [];
+    for (let i=0; i<=72; i++){
+      const ang = i/72 * Math.PI*2;
+      pts.push(proj(center.lat + Math.sin(ang)*rKmY/KM_LAT, center.lon + Math.cos(ang)*rKmX/KM_LON));
+    }
+    return el('path', Object.assign({d: pts.map((p,i) => (i?'L':'M')+p.join(',')).join(' '), fill:'none'}, attrs), g);
+  };
+  ring(18.2, 16.6, {stroke:'#ffffff', 'stroke-width':7});
+  ring(18.2, 16.6, {stroke:'#c3cee0', 'stroke-width':2.6, 'stroke-dasharray':'0'});
+  ring(8.0, 7.4, {stroke:'#ffffff', 'stroke-width':4});
+  ring(8.0, 7.4, {stroke:'#d3dbe8', 'stroke-width':1.6, 'stroke-dasharray':'5 4'});
+
+  /* метро */
+  LINES.forEach(line => {
+    const d = line.st.map(([,la,lo],i) => (i?'L':'M') + proj(la,lo).join(',')).join(' ');
+    el('path', {d, fill:'none', stroke:'#ffffff', 'stroke-width':3.6, 'stroke-linecap':'round', 'stroke-linejoin':'round', opacity:.9}, g);
+    el('path', {d, fill:'none', stroke:line.color, 'stroke-width':1.7, 'stroke-linecap':'round', 'stroke-linejoin':'round', opacity:.6}, g);
+  });
+  LINES.forEach(line => line.st.forEach(([,la,lo]) => {
+    const [x,y] = proj(la,lo);
+    el('circle', {cx:x, cy:y, r:1.4, fill:'#fff', stroke:line.color, 'stroke-width':1, opacity:.75}, g);
+  }));
+
+  /* подписи */
+  const label = (text, lat, lon, size, color, weight='600', dy=0) => {
+    const [x,y] = proj(lat, lon);
+    const t = el('text', {x, y: y+dy, 'text-anchor':'middle', 'font-size':size, fill:color,
+                          'font-weight':weight, 'font-family':'system-ui,sans-serif'}, g);
+    t.textContent = text;
+  };
+  label('МКАД', 55.986, 37.617, 9, '#9aa7bd');
+  label('ЦЕНТР', 55.7405, 37.6173, 8, '#a9b3c4', '700', 4);
+  label('Лосиный остров', 55.845, 37.795, 8.5, '#8fb08d');
+  TOWNS.slice(0, 13).forEach(([name, lat, lon]) => {
+    const [x,y] = proj(lat, lon);
+    if (x < 12 || y < 12 || x > 428|| y > 408) return;
+    const t = el('text', {x, y:y-7, 'text-anchor':'middle', 'font-size':9, fill:'#8b93a1',
+                          'font-weight':600, 'font-family':'system-ui,sans-serif',
+                          stroke:'#eef3f9', 'stroke-width':2.5, 'paint-order':'stroke'}, g);
+    t.textContent = name;
+  });
+
+  /* слои для маршрута и меток */
+  gBase.routeLayer = el('g', {}, svg);
+  gBase.pinLayer = el('g', {}, svg);
+  gBase.labelLayer = el('g', {}, svg);
+}
+
+/* ---------- маршрут на карте ---------- */
+function drawRouteOnMap(from, to, opts = {}){
+  if (!gBase.routeLayer) return;
+  gBase.routeLayer.innerHTML = '';
+  gBase.labelLayer.innerHTML = '';
+  if (!from || !to) return;
+
+  setBoxFor(opts.fitAll ? [from, to, ...(opts.extra || [])] : [from, to]);
+  drawBaseMap();
+  const widthKm = (BOX.lon1 - BOX.lon0) * KM_LON;
+  $('#mapBadge').innerHTML = widthKm < 120
+    ? 'Схема Москвы · <b>Яндекс Карты — на финале</b>'
+    : 'Междугородний режим · <b>схема</b>';
+  document.querySelector('.map-legend').style.display = widthKm < 120 ? '' : 'none';
+
+  const [x1,y1] = proj(from.lat, from.lon);
+  const [x2,y2] = proj(to.lat, to.lon);
+  const dx = x2-x1, dy = y2-y1, ln = Math.hypot(dx,dy) || 1;
+  const bow = Math.min(34, ln*0.16);
+  const cx = (x1+x2)/2 - dy/ln*bow, cy = (y1+y2)/2 + dx/ln*bow;
+  const d = `M${x1},${y1} Q${cx},${cy} ${x2},${y2}`;
+
+  el('path', {d, fill:'none', stroke:'#2f5bff', 'stroke-width':11, 'stroke-linecap':'round', opacity:.16,
+              filter:'url(#glow)'}, gBase.routeLayer);
+  const main = el('path', {d, fill:'none', stroke:'url(#routeGrad)', 'stroke-width':4.5,
+                           'stroke-linecap':'round', 'stroke-dasharray':ln*2, 'stroke-dashoffset':ln*2},
+                  gBase.routeLayer);
+  requestAnimationFrame(() => {
+    main.style.transition = 'stroke-dashoffset .7s ease';
+    main.setAttribute('stroke-dashoffset', 0);
+  });
+
+  /* точка сбора и финиш */
+  el('circle', {cx:x1, cy:y1, r:11, fill:'#fff', stroke:'#2f5bff', 'stroke-width':3}, gBase.routeLayer);
+  el('circle', {cx:x1, cy:y1, r:4, fill:'#2f5bff'}, gBase.routeLayer);
+  el('circle', {cx:x2, cy:y2, r:11, fill:'#fff', stroke:'#12a150', 'stroke-width':3}, gBase.routeLayer);
+  el('circle', {cx:x2, cy:y2, r:4, fill:'#12a150'}, gBase.routeLayer);
+
+  /* машинка */
+  const qx = 0.25*x1 + 0.5*cx + 0.25*x2, qy = 0.25*y1 + 0.5*cy + 0.25*y2;
+  el('circle', {cx:qx, cy:qy, r:13, fill:'#ffd233', stroke:'#fff', 'stroke-width':3}, gBase.routeLayer);
+  const car = el('text', {x:qx, y:qy+5, 'text-anchor':'middle', 'font-size':14}, gBase.routeLayer);
+  car.textContent = '🚗';
+
+  /* подписи маршрута */
+  [[x1,y1,from.name],[x2,y2,to.name]].forEach(([x,y,name]) => {
+    const short = name.replace('Аэропорт ', '').replace('ТЦ ', '');
+    const t = el('text', {x, y: Math.max(14, y-16), 'text-anchor':'middle', 'font-size':11.5,
+                          'font-weight':700, fill:'#111827', 'font-family':'system-ui,sans-serif',
+                          stroke:'#fff', 'stroke-width':3, 'paint-order':'stroke'}, gBase.labelLayer);
+    t.textContent = short;
+  });
+}
+
+/* ---------- метки попутчиков ---------- */
+function drawPins(trips){
+  if (!gBase.pinLayer) return;
+  gBase.pinLayer.innerHTML = '';
+  if (!trips) return;
+  trips.forEach((trip, i) => {
+    const p = findPoint(trip.from);
+    if (!p) return;
+    const [x,y] = proj(p.lat, p.lon);
+    if (x < 8 || y < 8 || x > 432 || y > 412) return;
+    const active = state.selectedTrip === trip.drv;
+    el('circle', {cx:x, cy:y, r:active ? 12 : 9, fill: active ? '#2f5bff' : '#12a150', opacity:.18}, gBase.pinLayer);
+    const dot = el('circle', {cx:x, cy:y, r:active ? 5.4 : 4.6, fill: active ? '#2f5bff' : '#12a150',
+                              stroke:'#fff', 'stroke-width':1.9}, gBase.pinLayer);
+    dot.style.cursor = 'pointer';
+    dot.addEventListener('click', () => selectTrip(trip, true));
+  });
+}
+
+/* ============================================================
+   АВТОДОПОЛНЕНИЕ
+   ============================================================ */
+function setupSuggest(inputId, sugId, onPick){
+  const input = $('#' + inputId), box = $('#' + sugId);
+  let items = [], active = -1;
+
+  function search(q){
+    const s = q.toLowerCase().trim();
+    if (!s) return [];
+    const starts = [], contains = [];
+    POINTS.forEach(p => {
+      const n = p.name.toLowerCase();
+      if (n.startsWith(s)) starts.push(p);
+      else if (n.includes(s) || (p.kind === 'metro' && p.line?.toLowerCase().includes(s))) contains.push(p);
+    });
+    return starts.concat(contains).slice(0, 8);
+  }
+  function render(q){
+    items = search(q); active = -1;
+    if (!items.length){ box.classList.remove('open'); box.innerHTML = ''; return; }
+    box.innerHTML = items.map((p, i) => {
+      const ico = p.kind === 'metro'
+        ? `<span class="sug-ico metro" style="background:${p.color}">М</span>`
+        : `<span class="sug-ico">${p.kind === 'airport' ? '✈' : p.kind === 'train' ? '🚉' : p.kind === 'city' ? '🌍' : '◉'}</span>`;
+      return `<button data-i="${i}">${ico}<span><b>${p.name}</b><em>${p.sub}</em></span></button>`;
+    }).join('');
+    box.classList.add('open');
+  }
+  function pick(p){
+    input.value = p.name;
+    box.classList.remove('open');
+    if (onPick) onPick(p);
+  }
+  input.addEventListener('input', () => render(input.value));
+  input.addEventListener('focus', () => render(input.value));
+  input.addEventListener('keydown', e => {
+    if (!box.classList.contains('open')) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+      e.preventDefault();
+      active = Math.max(0, Math.min(items.length-1, active + (e.key === 'ArrowDown' ? 1 : -1)));
+      [...box.children].forEach((b, i) => b.classList.toggle('hl', i === active));
+    } else if (e.key === 'Enter'){
+      e.preventDefault();
+      if (items[active >= 0 ? active : 0]) pick(items[active >= 0 ? active : 0]);
+    } else if (e.key === 'Escape'){ box.classList.remove('open'); }
+  });
+  box.addEventListener('mousedown', e => {
+    const b = e.target.closest('button[data-i]');
+    if (!b) return;
+    e.preventDefault();
+    pick(items[+b.dataset.i]);
+  });
+  document.addEventListener('click', e => {
+    if (!box.contains(e.target) && e.target !== input) box.classList.remove('open');
+  });
+  return input;
+}
+
+/* ============================================================
+   ПОИСК ПОЕЗДОК
+   ============================================================ */
+function defaultWhen(){
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  d.setHours(8, 20, 0, 0);
+  return toLocalInput(d);
+}
+
+function buildResults(){
+  const from = state.search.from, to = state.search.to;
+  if (!from || !to) return [];
+  const baseWhen = state.search.when ? new Date(state.search.when) : new Date(defaultWhen());
+  const baseMin = baseWhen.getHours()*60 + baseWhen.getMinutes();
+  const list = state.scope === 'city' ? CITY_TRIPS : INTERCITY_TRIPS;
+
+  const out = list.map(trip => {
+    const a = findPoint(trip.from), b = findPoint(trip.to);
+    if (!a || !b) return null;
+
+    const pickupKm = haversine(from, a);            // сколько ехать от вас до точки старта
+    const dropKm = haversine(to, b);                // от финиша машины до вашей цели
+    const timeDiff = Math.abs(hm(trip.t) - baseMin);
+    const detour = pickupKm + dropKm;
+
+    /* «прямо по пути»: вы рядом и с точкой старта, и с финишем */
+    const isOnRoute = pickupKm < 1.6 && dropKm < 1.6;
+    const isNear = pickupKm < 4 && dropKm < 4;
+    const inTime = timeDiff <= state.wait;
+
+    let score = 100 - detour * 9 - timeDiff * 0.7;
+    if (isOnRoute) score += 40;
+    if (inTime) score += 15;
+    if (trip.seats < state.passengerSeats) score -= 60;
+
+    return { ...trip, a, b, pickupKm, dropKm, detour, timeDiff, isOnRoute, isNear, inTime, score };
+  }).filter(Boolean);
+
+  let filtered = out.filter(t => t.inTime || t.isNear);
+  if (!filtered.length) filtered = out;   // не оставляем пустой экран в демо
+
+  if (state.sort === 'match') filtered.sort((x,y) => y.score - x.score);
+  if (state.sort === 'time') filtered.sort((x,y) => hm(x.t) - hm(y.t));
+  if (state.sort === 'price') filtered.sort((x,y) => x.price - y.price);
+  return filtered;
+}
+
+const TAG_LABEL = { ac:'Кондиционер', quiet:'Без разговоров', animals:'С животными',
+                    luggage:'Багажник', child:'Детское кресло', charge:'Зарядка' };
+const AVATAR_GRADIENTS = [
+  'linear-gradient(140deg,#2f5bff,#7b93ff)','linear-gradient(140deg,#12a150,#4ecf7f)',
+  'linear-gradient(140deg,#8e479b,#bb7ecb)','linear-gradient(140deg,#f5861f,#ffb066)',
+  'linear-gradient(140deg,#0f5fbf,#5ea0f7)','linear-gradient(140deg,#d14343,#f28282)'
+];
+
+function renderResults(){
+  const box = $('#results');
+  const list = state.lastResults;
+  $('#resCount').textContent = list.length;
+  $('#resTitle').textContent = state.scope === 'city' ? 'Попутчики по городу' : 'Междугородние поездки';
+
+  if (!state.search.from || !state.search.to){
+    box.innerHTML = `<div class="empty">Укажите откуда и куда — покажем поездки на карте и списком.<br/>
+      Например: <b>Химки → Москва-Сити</b> в 08:20.</div>`;
+    drawPins([]);
+    return;
+  }
+  if (!list.length){
+    box.innerHTML = `<div class="empty">На это время попутчиков нет. Попробуйте расширить окно ожидания или изменить маршрут.</div>`;
+    drawPins([]);
+    return;
+  }
+
+  box.innerHTML = list.map((t, i) => {
+    const booking = state.bookings.find(b => b.key === t.drv + t.t);
+    const noSeats = t.seats < state.passengerSeats;
+    const onRouteBadge = t.isOnRoute
+      ? `<i class="badge">по пути</i>`
+      : t.isNear ? `<i class="badge off">рядом · ${t.pickupKm.toFixed(1)} км</i>` : '';
+    const timeBadge = t.inTime
+      ? `<span class="mini ok">±${state.wait} мин — подходит</span>`
+      : `<span class="mini warn">не в вашем окне</span>`;
+    return `<div class="trip ${state.selectedTrip === t.drv ? 'sel' : ''}" data-i="${i}">
+      <div class="avatar" style="background:${AVATAR_GRADIENTS[i % AVATAR_GRADIENTS.length]}">${initials(t.drv)}</div>
+      <div class="trip-main">
+        <div class="trip-name"><span class="drv-name" data-drv="${t.drv}" title="Открыть профиль">${t.drv}</span>
+          <span class="stars">★ ${t.rating.toFixed(1)}</span> ${onRouteBadge}
+          ${t.womenOnly ? '<i class="badge off">только женщины</i>' : ''}</div>
+        <div class="trip-meta">${t.car} · ${t.trips} поездок</div>
+        <div class="trip-route">${t.from} <span class="arw">→</span> ${t.to} <span class="mini">${t.t}</span></div>
+        <div class="trip-tags">
+          ${timeBadge}
+          ${t.tags.map(tg => `<span class="mini">${TAG_LABEL[tg] || tg}</span>`).join('')}
+          <span class="mini">${t.seats} ${t.seats === 1 ? 'место' : 'места'}</span>
+        </div>
+      </div>
+      <div class="trip-side">
+        <div class="price"><b>${fmt(t.price)} ₽</b><span>за место</span></div>
+        <button class="book" data-book="${i}" ${booking || noSeats ? 'disabled' : ''}>
+          ${booking ? 'Забронировано ✓' : noSeats ? 'нет мест' : 'Забронировать'}
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+
+  box.querySelectorAll('.trip').forEach(node => {
+    node.addEventListener('click', e => {
+      if (e.target.closest('[data-book]')) return;
+      selectTrip(state.lastResults[+node.dataset.i]);
+    });
+  });
+  box.querySelectorAll('[data-book]').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      bookTrip(state.lastResults[+btn.dataset.book]);
+    });
+  });
+  box.querySelectorAll('.drv-name').forEach(n => {
+    n.addEventListener('click', e => { e.stopPropagation(); openProfile(n.dataset.drv); });
+  });
+
+  drawPins(list);
+  if (!state.selectedTrip || !list.some(t => t.drv === state.selectedTrip)) selectTrip(list[0]);
+  else updateTripCard();
+}
+
+function selectTrip(trip, scroll){
+  if (!trip) return;
+  state.selectedTrip = trip.drv;
+  drawRouteOnMap(trip.a, trip.b);
+  drawPins(state.lastResults);
+  document.querySelectorAll('.trip').forEach(n => {
+    n.classList.toggle('sel', state.lastResults[+n.dataset.i]?.drv === trip.drv);
+  });
+  updateTripCard();
+  if (scroll) $('#map').scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+function updateTripCard(){
+  if (state.view !== 'search') return;
+  const t = state.lastResults.find(x => x.drv === state.selectedTrip);
+  const stat = (a, b) => {
+    const d = estimateCity(a, b);
+    $('#stDistance').textContent = d.dist.toFixed(1) + ' км';
+    $('#stDuration').textContent = Math.round(d.duration) + ' мин';
+    $('#stPrice').textContent = t ? fmt(t.price) + ' ₽' : '—';
+  };
+  if (!t){
+    $('#mapCardTitle').textContent = 'Сводка по поездке';
+    $('#tripPreview').innerHTML = `<div class="empty" style="padding:14px">Выберите поездку — покажу детали и маршрут на карте.</div>`;
+    $('#summaryRows').innerHTML = '';
+    $('#netHint').textContent = '';
+    return;
+  }
+  stat(t.a, t.b);
+  $('#mapCardTitle').textContent = 'Выбранный попутчик';
+  $('#tripPreview').innerHTML = `
+    <div class="trip-card" style="display:flex;gap:12px">
+      <div class="avatar" style="background:${AVATAR_GRADIENTS[0]}">${initials(t.drv)}</div>
+      <div style="min-width:0">
+        <div class="trip-name" style="font-size:14.5px"><span class="drv-name" data-drv="${t.drv}">${t.drv}</span>
+          <span class="stars">★ ${t.rating.toFixed(1)}</span></div>
+        <div class="trip-meta">${t.car}</div>
+        <div class="trip-route" style="font-size:13.5px">${t.from} <span class="arw">→</span> ${t.to}</div>
+      </div>
+      <div class="price" style="margin-left:auto;text-align:right"><b>${fmt(t.price)} ₽</b><span>за место</span></div>
+    </div>`;
+  $('#summaryRows').innerHTML = `
+    <div class="summary-row" style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px dashed var(--line);font-size:13.5px">
+      <span style="color:var(--ink-2)">Выезд</span><b>${t.t} · ${t.trips} поездок</b></div>
+    <div class="summary-row" style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px dashed var(--line);font-size:13.5px">
+      <span style="color:var(--ink-2)">От вас до старта</span><b>${t.pickupKm.toFixed(1)} км</b></div>
+    <div class="summary-row" style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px dashed var(--line);font-size:13.5px">
+      <span style="color:var(--ink-2)">От финиша до цели</span><b>${t.dropKm.toFixed(1)} км</b></div>
+    <div class="summary-row" style="display:flex;justify-content:space-between;padding:10px 0;font-size:13.5px">
+      <span style="color:var(--ink-2)">Свободно мест</span><b>${t.seats}</b></div>`;
+  $('#netHint').innerHTML = (t.isOnRoute
+    ? 'Поездка идёт ровно по вашему маршруту — садитесь у старта.'
+    : `Небольшой крюк: ${(t.pickupKm + t.dropKm).toFixed(1)} км от вашей точки.`) +
+    `<br/><a href="#" id="cardProfile" style="color:var(--accent);font-weight:700">Профиль и отзывы →</a>`;
+  $('#summaryRows').insertAdjacentHTML('beforeend', `
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="ghost" id="cardBook" style="flex:1;padding:9px;font-size:13px">Забронировать</button>
+      <button class="ghost" id="cardChat" style="flex:1;padding:9px;font-size:13px">Написать</button>
+    </div>`);
+  $('#cardProfile').onclick = e => { e.preventDefault(); openProfile(t.drv); };
+  $('#cardChat').onclick = () => ensureChat(t.drv, t);
+  const hasBooking = state.bookings.some(b => b.drv === t.drv);
+  const bookBtn = $('#cardBook');
+  bookBtn.textContent = hasBooking ? 'Чат с водителем' : 'Забронировать';
+  bookBtn.onclick = () => hasBooking ? openChat(chatKeyFor(t.drv)) : bookTrip(t);
+}
+
+function bookTrip(trip){
+  if (!trip) return;
+  const key = trip.drv + trip.t;
+  if (state.bookings.some(b => b.drv === trip.drv)){
+    toast('У вас уже есть бронь на этого водителя');
+    openChat(chatKeyFor(trip.drv));
+    return;
+  }
+  state.bookings.unshift({ key, drv: trip.drv, from: trip.from, to: trip.to, t: trip.t,
+                           price: trip.price, seats: state.passengerSeats, car: trip.car,
+                           rating: trip.rating, status: STATUS_LABEL.pending, statusCode:'pending' });
+  trip.seats = Math.max(0, trip.seats - state.passengerSeats);
+  safeStore.set('poputchik.bookings', state.bookings);
+
+  /* создаём чат с водителем */
+  let chat = state.chats.find(c => c.driver === trip.drv);
+  if (!chat){
+    chat = { key: chatKeyFor(trip.drv), driver: trip.drv, status:'pending',
+             from: trip.from, to: trip.to, t: trip.t, price: trip.price,
+             msgs: [{ in:true, text:'Здравствуйте! Да, место свободно. Во сколько вам удобно встретиться?', time: nowTime() }],
+             unread: 1 };
+    state.chats.unshift(chat);
+  } else {
+    chat.status = 'pending';
+  }
+  chat.msgs.push({sys:true, text:'Вы забронировали место — ждём подтверждения водителя'});
+  saveChats();
+
+  renderResults();
+  renderMine();
+  renderChats();
+  scheduleDriverDecision(chat);
+  openModal('Заявка отправлена',
+    `${trip.drv} · ${trip.from} → ${trip.to} в ${trip.t}. Водитель подтвердит бронь в чате — откройте «Сообщения», чтобы договориться о точке сбора.`);
+  $('#modalGo').textContent = 'Открыть чат';
+  $('#modalGo').onclick = () => {
+    closeOverlay();
+    openChat(chat.key);
+    $('#modalGo').onclick = () => { closeOverlay(); switchView('mine'); };
+    $('#modalGo').textContent = 'К поездкам';
+  };
+}
+
+
+/* ============================================================
+   0.3 — ПРОФИЛИ, ОТЗЫВЫ, ЧАТ
+   ============================================================ */
+function profileOf(name){
+  const mock = [...CITY_TRIPS, ...INTERCITY_TRIPS].find(t => t.drv === name);
+  const base = DRIVER_PROFILES[name] || null;
+  const mine = state.userReviews[name] || [];
+  const rating = mock ? mock.rating : base ? base.rating : 4.8;
+  const trips = mock ? mock.trips : base ? base.trips : 40;
+  const reviews = base
+    ? base.reviews.concat(mine)
+    : generateReviews(name, rating).concat(mine);
+  const car = base ? base.car : (mock ? { model: mock.car.split(',')[0], color: mock.car.split(',')[1]?.trim() || '—',
+                                          year: 2020, plate: genPlate(name), seats: 4, info: 'Климат-контроль, зарядки USB' } : {});
+  return {
+    name, rating, trips, reviews, car,
+    age: base?.age || 30 + (name.length % 14),
+    since: base?.since || 2019 + (name.length % 5),
+    km: base?.km || 12000 + (name.length * 730) % 45000,
+    response: base?.response || (1 + name.length % 6) + ' мин',
+    tags: base?.tags || ['Аккуратно водит', 'Пунктуальный'],
+    womenOnly: mock?.womenOnly || false,
+    carName: mock?.car || (car.model + ', ' + car.color)
+  };
+}
+function genPlate(name){
+  const letters = 'АВЕКМНОРСТУХ';
+  const a = letters[name.length % letters.length];
+  const b = letters[(name.length * 3) % letters.length];
+  const c = letters[(name.length * 7) % letters.length];
+  return `${a} ${100 + name.length * 7} ${b}${c} 77`;
+}
+function generateReviews(name, rating){
+  const authors = ['Марина С.','Дмитрий П.','Анна К.','Олег В.','Юлия Б.','Павел Н.'];
+  const whens = ['вчера','3 дня назад','неделю назад','2 недели назад'];
+  return [0,1,2].map(i => ({
+    by: authors[(name.length + i) % authors.length],
+    rating: i === 2 && rating < 4.85 ? 4 : 5,
+    when: whens[i],
+    text: DEFAULT_REVIEW_TEXTS[(name.length + i) % DEFAULT_REVIEW_TEXTS.length],
+    tags: i === 0 ? ['Пунктуальный'] : []
+  }));
+}
+function starsHtml(rating, count){
+  const full = '★'.repeat(Math.round(rating));
+  const empty = '☆'.repeat(5 - Math.round(rating));
+  return `<span class="stars" title="${rating.toFixed(1)} из 5">${full}${empty} ${rating.toFixed(1)}${count ? ' · ' + count + ' отзывов' : ''}</span>`;
+}
+
+function openProfile(name){
+  const p = profileOf(name);
+  const avg = p.reviews.length
+    ? p.reviews.reduce((s,r) => s + r.rating, 0) / p.reviews.length : p.rating;
+  const already = (state.bookings.find(b => b.drv === name));
+  const dist = {};
+  p.reviews.forEach(r => dist[r.rating] = (dist[r.rating] || 0) + 1);
+
+  $('#modalTitle').textContent = 'Профиль водителя';
+  $('#modalText').innerHTML = `
+    <div class="prof-head">
+      <div class="avatar">${initials(name)}</div>
+      <div style="min-width:0">
+        <div class="prof-name">${name}
+          ${p.womenOnly ? '<i class="badge off" style="font-style:normal">только женщины</i>' : ''}</div>
+        <div class="prof-meta">${p.age} лет · с ${p.since} года на Попутчике<br/>
+          ${starsHtml(avg, p.reviews.length)}</div>
+      </div>
+    </div>
+
+    <div class="prof-stats">
+      <div class="prof-stat"><b>${p.trips}</b><span>поездок</span></div>
+      <div class="prof-stat"><b>${avg.toFixed(1)}</b><span>рейтинг</span></div>
+      <div class="prof-stat"><b>${fmt(p.km)}</b><span>км за рулём</span></div>
+      <div class="prof-stat"><b>${p.response}</b><span>отвечает</span></div>
+    </div>
+
+    <div class="prof-section">Машина</div>
+    <div class="car-row">
+      <div style="font-size:22px">🚗</div>
+      <div><b>${p.car.model}${p.car.color ? ', ' + p.car.color : ''}</b><br/>
+        <span style="color:var(--ink-3);font-size:12.5px">${p.car.year || ''} · ${p.car.plate || ''} · ${p.car.info || ''}</span></div>
+    </div>
+
+    <div class="prof-section">Что чаще всего хвалят</div>
+    <div class="review-tags">${p.tags.map(t => `<span class="mini ok">${t}</span>`).join('')}</div>
+
+    <div class="prof-section">Отзывы пассажиров</div>
+    <div>${p.reviews.slice(0, 5).map(r => `
+      <div class="review">
+        <div class="avatar" style="background:${AVATAR_GRADIENTS[(r.by.length) % AVATAR_GRADIENTS.length]}">${initials(r.by)}</div>
+        <div class="review-body">
+          <div class="review-top">${r.by} <span class="stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span>
+            <span class="when">${r.when}</span></div>
+          <div class="review-text">${r.text}</div>
+          ${r.tags.length ? `<div class="review-tags">${r.tags.map(t => `<span class="mini">${t}</span>`).join('')}</div>` : ''}
+        </div>
+      </div>`).join('')}
+    </div>
+
+    <div class="modal-actions">
+      <button class="ghost" id="profClose">Закрыть</button>
+      <button class="ghost" id="profChat">Написать</button>
+      ${already
+        ? `<button class="primary" id="profGo">К моей брони</button>`
+        : `<button class="primary" id="profBook">Забронировать место</button>`}
+    </div>`;
+
+  $('#overlay').classList.add('open');
+  $('#overlay').classList.add('wide');
+  $('#modalGo').style.display = 'none';
+  $('#modalClose').style.display = 'none';
+  $('#profClose').onclick = closeOverlay;
+
+  const trip = state.lastResults.find(t => t.drv === name) ||
+               CITY_TRIPS.concat(INTERCITY_TRIPS).find(t => t.drv === name);
+  $('#profBook')?.addEventListener('click', () => {
+    closeOverlay();
+    if (trip && theFullTrip(trip)) bookTrip(theFullTrip(trip));
+  });
+  $('#profGo')?.addEventListener('click', () => { closeOverlay(); switchView('mine'); });
+  $('#profChat').addEventListener('click', () => {
+    closeOverlay();
+    const b = state.bookings.find(x => x.drv === name);
+    if (b) openChat(b.key);
+    else { ensureChat(name, trip); }
+  });
+}
+function theFullTrip(trip){
+  if (!trip) return null;
+  if (trip.a) return trip;
+  const a = findPoint(trip.from), b = findPoint(trip.to);
+  return {...trip, a, b};
+}
+function closeOverlay(){
+  $('#overlay').classList.remove('open');
+  $('#overlay').classList.remove('wide');
+  $('#modalGo').style.display = '';
+  $('#modalClose').style.display = '';
+  $('#modalClose').textContent = 'Позже';
+}
+
+/* ---------- чаты ---------- */
+function chatKeyFor(driver){ return 'chat:' + driver; }
+
+function ensureChat(driver, trip){
+  const key = chatKeyFor(driver);
+  let chat = state.chats.find(c => c.key === key);
+  if (!chat){
+    chat = {
+      key, driver, status: 'draft',
+      from: trip?.from || '—', to: trip?.to || '—', t: trip?.t || '—',
+      price: trip?.price || 0,
+      msgs: [{ in:true, text:'Здравствуйте! Да, место свободно. Во сколько вам удобно встретиться?', time:'08:02' }],
+      unread: 0
+    };
+    state.chats.unshift(chat);
+    saveChats();
+  }
+  openChat(key);
+  return chat;
+}
+function saveChats(){ safeStore.set('poputchik.chats', state.chats); refreshChatBadges(); }
+
+function openChat(key){
+  const chat = state.chats.find(c => c.key === key);
+  if (!chat) return;
+  state.activeChat = key;
+  chat.unread = 0;
+  saveChats();
+
+  const p = profileOf(chat.driver);
+  $('#chatAvatar').textContent = initials(chat.driver);
+  $('#chatAvatar').style.background = AVATAR_GRADIENTS[chat.driver.length % AVATAR_GRADIENTS.length];
+  $('#chatName').textContent = chat.driver;
+  $('#chatSub').textContent = `${p.carName} · ${chat.from} → ${chat.to} · ${chat.t}`;
+  $('#chatStatus').innerHTML = statusLine(chat);
+  renderChatMsgs(chat);
+  renderChatActions(chat);
+  $('#chatPanel').classList.add('open');
+  setTimeout(() => $('#chatInput').focus(), 120);
+}
+function statusLine(chat){
+  const map = {
+    draft:   ['#ffb703', 'Поездка ещё не забронирована — можно договориться заранее'],
+    pending: ['#ffb703', '<b>Ожидает подтверждения водителем</b> · оплата на месте'],
+    confirmed:['#12a150', '<b>Поездка подтверждена</b> · место закреплено за вами'],
+    declined:['#d14343', '<b>Водитель отклонил бронь</b> — можно выбрать другую поездку'],
+    cancelled:['#8b93a1', 'Бронь отменена'],
+    done:    ['#12a150', '<b>Поездка завершена</b> · оцените водителя']
+  };
+  const [color, text] = map[chat.status] || map.draft;
+  return `<span class="dot-s" style="background:${color}"></span>${text}`;
+}
+function renderChatMsgs(chat){
+  const box = $('#chatMsgs');
+  box.innerHTML = chat.msgs.map(m => m.sys
+    ? `<div class="msg sys">${m.text}</div>`
+    : `<div class="msg ${m.in ? 'in' : 'out'}">${m.text}<span class="mt">${m.time}</span></div>`).join('');
+  box.scrollTop = box.scrollHeight;
+}
+function renderChatActions(chat){
+  const box = $('#chatActions');
+  const b = state.bookings.find(x => x.drv === chat.driver);
+  let html = '';
+  if (!b){
+    html = `<button class="ok" data-act="book">Забронировать место</button>`;
+  } else if (chat.status === 'pending'){
+    html = `<button class="danger" data-act="cancel">Отменить бронь</button>`;
+  } else if (chat.status === 'confirmed'){
+    html = `<button class="ok" data-act="done">Поездка состоялась</button>
+            <button class="danger" data-act="cancel">Отменить</button>`;
+  } else if (chat.status === 'done'){
+    html = `<button class="ok" data-act="rate">Оценить водителя</button>`;
+  } else {
+    html = `<button data-act="search">Найти другую поездку</button>`;
+  }
+  box.innerHTML = html;
+}
+function chatBooking(chat){ return state.bookings.find(x => x.drv === chat.driver); }
+
+function updateBookingStatus(driver, status){
+  const b = state.bookings.find(x => x.drv === driver);
+  if (!b) return;
+  b.status = STATUS_LABEL[status] || status;
+  b.statusCode = status;
+  safeStore.set('poputchik.bookings', state.bookings);
+  const chat = state.chats.find(c => c.driver === driver);
+  if (chat){ chat.status = status; saveChats(); }
+  renderMine();
+  if (state.activeChat === chatKeyFor(driver)) openChat(chatKeyFor(driver));
+}
+const STATUS_LABEL = {
+  pending:'Ожидает подтверждения', confirmed:'Подтверждена', declined:'Отклонена',
+  cancelled:'Отменена', done:'Завершена'
+};
+
+function addMsg(chat, text, inMsg){
+  const d = new Date();
+  chat.msgs.push({ in: inMsg, text, time: pad(d.getHours()) + ':' + pad(d.getMinutes()) });
+  saveChats();
+  if (state.activeChat === chat.key) renderChatMsgs(chat);
+}
+
+$('#chatClose').onclick = () => { $('#chatPanel').classList.remove('open'); state.activeChat = null; renderChats(); };
+$('#chatPanel').addEventListener('click', e => { if (e.target.id === 'chatPanel'){ $('#chatPanel').classList.remove('open'); state.activeChat = null; renderChats(); } });
+
+$('#chatSend').onclick = sendChat;
+$('#chatInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendChat(); });
+function sendChat(){
+  const input = $('#chatInput');
+  const text = input.value.trim();
+  if (!text || !state.activeChat) return;
+  const chat = state.chats.find(c => c.key === state.activeChat);
+  addMsg(chat, text, false);
+  input.value = '';
+  simulateDriverReply(chat);
+}
+function simulateDriverReply(chat){
+  const replies = [
+    'Да, всё в силе. Встречаемся у выхода №3, машина будет на месте.',
+    'Хорошо, договорились 👍',
+    'Скинул геолокацию точки сбора, буду за 5 минут до выезда.',
+    'Могу подождать пару минут, если задержитесь.',
+    'Понял, меняю точку встречи — у метро удобнее.'
+  ];
+  setTimeout(() => {
+    addMsg(chat, replies[Math.floor(Math.random() * replies.length)], true);
+  }, 1400);
+}
+
+$('#chatActions').addEventListener('click', e => {
+  const b = e.target.closest('button[data-act]');
+  if (!b) return;
+  const chat = state.chats.find(c => c.key === state.activeChat);
+  const act = b.dataset.act;
+
+  if (act === 'book'){
+    const trip = theFullTrip(state.lastResults.find(t => t.drv === chat.driver) ||
+                             [...CITY_TRIPS, ...INTERCITY_TRIPS].find(t => t.drv === chat.driver));
+    closeChatKeep();
+    if (trip) bookFromChat(trip, chat);
+    return;
+  }
+  if (act === 'cancel'){
+    updateBookingStatus(chat.driver, 'cancelled');
+    chat.msgs.push({sys:true, text:'Вы отменили бронь'});
+    saveChats(); openChat(chat.key);
+    toast('Бронь отменена');
+    return;
+  }
+  if (act === 'done'){
+    updateBookingStatus(chat.driver, 'done');
+    chat.msgs.push({sys:true, text:'Поездка завершена. Можно оставить отзыв.'});
+    saveChats(); openChat(chat.key);
+    openRate(chat.driver);
+    return;
+  }
+  if (act === 'rate'){ openRate(chat.driver); return; }
+  if (act === 'search'){ closeChatKeep(); switchView('search'); return; }
+});
+function closeChatKeep(){ $('#chatPanel').classList.remove('open'); state.activeChat = null; renderChats(); }
+
+function bookFromChat(trip, chat){
+  if (!state.bookings.some(b => b.drv === trip.drv)){
+    state.bookings.unshift({ key: trip.drv + trip.t, drv: trip.drv, from: trip.from, to: trip.to,
+      t: trip.t, price: trip.price, seats: state.passengerSeats, car: trip.car,
+      rating: trip.rating, status: STATUS_LABEL.pending, statusCode:'pending' });
+    trip.seats = Math.max(0, trip.seats - state.passengerSeats);
+    safeStore.set('poputchik.bookings', state.bookings);
+  }
+  chat.status = 'pending';
+  chat.msgs.push({sys:true, text:'Вы забронировали место — ждём подтверждения водителя'});
+  saveChats();
+  renderResults(); renderMine(); renderChats();
+  openChat(chat.key);
+  toast('Заявка отправлена водителю');
+}
+
+/* водитель подтверждает через 2 секунды — имитация реального сценария */
+function scheduleDriverDecision(chat){
+  setTimeout(() => {
+    if (chat.status !== 'pending') return;
+    const accepted = Math.random() > 0.15;
+    if (accepted){
+      chat.status = 'confirmed';
+      const b = state.bookings.find(x => x.drv === chat.driver);
+      if (b){ b.status = STATUS_LABEL.confirmed; b.statusCode = 'confirmed'; safeStore.set('poputchik.bookings', state.bookings); }
+      chat.msgs.push({sys:true, text:'Водитель подтвердил бронь ✓'});
+      chat.msgs.push({in:true, text:'Подтверждаю, место ваше. До встречи!', time: nowTime()});
+    } else {
+      chat.status = 'declined';
+      const b = state.bookings.find(x => x.drv === chat.driver);
+      if (b){ b.status = STATUS_LABEL.declined; b.statusCode = 'declined'; safeStore.set('poputchik.bookings', state.bookings); }
+      chat.msgs.push({sys:true, text:'Водитель отклонил бронь'});
+    }
+    saveChats(); renderMine(); renderChats();
+    if (state.activeChat === chat.key) openChat(chat.key);
+  }, 2200);
+}
+function nowTime(){ const d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+
+/* ---------- отзыв после поездки ---------- */
+function openRate(driver){
+  const existing = (state.userReviews[driver] || [])[0];
+  $('#modalTitle').textContent = 'Оцените поездку';
+  $('#modalText').innerHTML = `
+    <div style="text-align:center;margin-bottom:6px">
+      <div class="avatar" style="margin:0 auto 10px">${initials(driver)}</div>
+      <div style="font-weight:700;font-size:15px">${driver}</div>
+      <div class="prof-meta">Как прошла поездка?</div>
+    </div>
+    <div class="rate-stars" id="rateStars">
+      ${[1,2,3,4,5].map(i => `<button data-v="${i}">★</button>`).join('')}
+    </div>
+    <div class="chips" id="rateTags" style="justify-content:center">
+      <button class="chip" data-t="Пунктуальный">Пунктуальный</button>
+      <button class="chip" data-t="Аккуратно водит">Аккуратно водит</button>
+      <button class="chip" data-t="Чисто в салоне">Чисто в салоне</button>
+      <button class="chip" data-t="Приятная беседа">Приятная беседа</button>
+      <button class="chip" data-t="Помог с багажом">Помог с багажом</button>
+    </div>
+    <textarea class="input" id="rateText" placeholder="Пара слов для других пассажиров (необязательно)" style="margin-top:10px;min-height:64px"></textarea>
+    <div class="modal-actions">
+      <button class="ghost" id="rateCancel">Отмена</button>
+      <button class="primary" id="rateSend">Отправить отзыв</button>
+    </div>`;
+  $('#overlay').classList.add('open');
+  $('#overlay').classList.add('wide');
+  $('#modalGo').style.display = 'none';
+  $('#modalClose').style.display = 'none';
+
+  let value = existing?.rating || 5;
+  const tags = new Set(existing?.tags || []);
+  const paint = () => document.querySelectorAll('#rateStars button').forEach(b =>
+    b.classList.toggle('on', +b.dataset.v <= value));
+  paint();
+  $('#rateStars').addEventListener('click', e => {
+    const b = e.target.closest('button[data-v]');
+    if (!b) return;
+    value = +b.dataset.v; paint();
+  });
+  $('#rateTags').addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    b.classList.toggle('on');
+    tags.has(b.dataset.t) ? tags.delete(b.dataset.t) : tags.add(b.dataset.t);
+  });
+  $('#rateCancel').onclick = closeOverlay;
+  $('#rateSend').onclick = () => {
+    const text = $('#rateText').value.trim() || 'Поездка прошла нормально.';
+    const review = { by:'Вы', rating: value, when:'только что', text, tags:[...tags] };
+    state.userReviews[driver] = [review, ...(state.userReviews[driver] || [])];
+    safeStore.set('poputchik.reviews', state.userReviews);
+    closeOverlay();
+    toast('Спасибо! Отзыв опубликован в профиле');
+    const chat = state.chats.find(c => c.driver === driver);
+    if (chat){ chat.msgs.push({sys:true, text:'Вы оставили отзыв — спасибо!'}); saveChats(); }
+    if (state.view === 'mine') renderMine();
+  };
+}
+
+/* ---------- список чатов ---------- */
+function renderChats(){
+  const box = $('#chatList');
+  if (!box) return;
+  const list = state.chats.slice();
+  $('#chatListCount').textContent = list.length;
+  if (!list.length){
+    box.innerHTML = `<div class="empty">Пока нет переписки.<br/>Забронируйте поездку — и чат с водителем появится здесь.</div>`;
+    refreshChatBadges();
+    return;
+  }
+  box.innerHTML = list.map(c => {
+    const last = [...c.msgs].reverse().find(m => !m.sys);
+    const badgeColor = c.status === 'confirmed' ? 'var(--green-2)' : c.status === 'declined' || c.status === 'cancelled' ? '#f3f4f7' : 'var(--accent-2)';
+    const badgeInk = c.status === 'confirmed' ? 'var(--green)' : c.status === 'declined' || c.status === 'cancelled' ? 'var(--ink-3)' : 'var(--accent)';
+    return `<div class="chat-row" data-key="${c.key}">
+      <div class="avatar" style="background:${AVATAR_GRADIENTS[c.driver.length % AVATAR_GRADIENTS.length]}">${initials(c.driver)}</div>
+      <div class="chat-info">
+        <div class="nm">${c.driver}
+          <span class="badge" style="background:${badgeColor};color:${badgeInk}">${STATUS_LABEL[c.status] || 'черновик'}</span></div>
+        <div class="chat-last">${c.from} → ${c.to} · ${c.t} · ${last ? (last.in ? '' : 'Вы: ') + last.text : 'нет сообщений'}</div>
+      </div>
+      ${c.unread ? `<span class="chat-unread">${c.unread}</span>` : ''}
+    </div>`;
+  }).join('');
+  box.querySelectorAll('.chat-row').forEach(r => r.onclick = () => openChat(r.dataset.key));
+  refreshChatBadges();
+}
+function refreshChatBadges(){
+  const total = state.chats.reduce((s,c) => s + (c.unread || 0), 0);
+  const el = $('#chatCount');
+  if (el) el.textContent = total ? `(${total})` : '';
+}
+
+/* ============================================================
+   ПУБЛИКАЦИЯ ПОЕЗДКИ
+   ============================================================ */
+function refreshPublishStats(){
+  const f = state.p.from, t = state.p.to;
+  const preview = $('#tripPreview');
+  if (!f || !t){
+    $('#routeHint').textContent = 'укажите откуда и куда';
+    if (state.view === 'publish'){
+      preview.innerHTML = `<div class="empty" style="padding:14px">Укажите точки маршрута — покажу превью карточки.</div>`;
+      $('#summaryRows').innerHTML = '';
+      $('#netHint').textContent = '';
+    }
+    return;
+  }
+  const est = estimateCity(f, t);
+  state.timeEstimate = est;
+  $('#routeHint').textContent = `${est.dist.toFixed(1)} км · ${Math.round(est.duration)} мин`;
+  if (state.view !== 'publish') return;
+  $('#mapCardTitle').textContent = 'Карточка для попутчиков';
+  $('#stDistance').textContent = est.dist.toFixed(1) + ' км';
+  $('#stDuration').textContent = Math.round(est.duration) + ' мин';
+  $('#stPrice').textContent = fmt(state.p.price) + ' ₽';
+
+  const when = state.p.when ? new Date(state.p.when) : null;
+  const whenStr = when && !isNaN(when)
+    ? when.toLocaleDateString('ru-RU', {day:'numeric', month:'long'}) + ', ' + pad(when.getHours()) + ':' + pad(when.getMinutes())
+    : 'время не выбрано';
+  const repeatLabel = { once:'разово', weekdays:'по будням', weekends:'по выходным' }[state.p.repeat];
+
+  preview.innerHTML = `
+    <div style="display:flex;gap:12px">
+      <div class="avatar">А</div>
+      <div style="min-width:0">
+        <div class="trip-name" style="font-size:14.5px">Алексей М. <i class="badge">вы водитель</i></div>
+        <div class="trip-meta">${whenStr} · ${repeatLabel} · седан, белый</div>
+        <div class="trip-route" style="font-size:13.5px">${f.name} <span class="arw">→</span> ${t.name}</div>
+        <div class="trip-tags">${state.p.comfort.map(c => `<span class="mini">${TAG_LABEL[c] || c}</span>`).join('')}</div>
+      </div>
+      <div class="price" style="margin-left:auto;text-align:right"><b>${fmt(state.p.price)} ₽</b><span>за место</span></div>
+    </div>`;
+
+  const total = state.p.price * state.p.seats;
+  const fuel = est.dist / 100 * 8 * 62;
+  const net = total - fuel;
+  $('#summaryRows').innerHTML = `
+    <div class="summary-row" style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px dashed var(--line);font-size:13.5px">
+      <span style="color:var(--ink-2)">Мест свободно</span><b>${state.p.seats}</b></div>
+    <div class="summary-row" style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px dashed var(--line);font-size:13.5px">
+      <span style="color:var(--ink-2)">Доход при полной машине</span><b>${fmt(total)} ₽</b></div>
+    <div class="summary-row" style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px dashed var(--line);font-size:13.5px">
+      <span style="color:var(--ink-2)">Топливо на поездку ≈</span><b>${fmt(fuel)} ₽</b></div>
+    <div class="summary-row" style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;font-size:14.5px">
+      <span style="color:var(--ink-2)">Чистыми</span>
+      <b style="font-size:19px;letter-spacing:-.5px;color:${net < 0 ? 'var(--red)' : 'var(--accent)'}">${net < 0 ? '−' + fmt(Math.abs(net)) : fmt(net)} ₽</b></div>`;
+  $('#netHint').textContent = net < 0
+    ? `Городские поездки короткие — топливо почти не влияет. Чтобы выйти в ноль, хватит ${fmt(Math.ceil(fuel / Math.max(1, state.p.seats)))} ₽ за место.`
+    : `Поездка окупает бензин и приносит ${fmt(net)} ₽ сверху.`;
+}
+
+function publish(){
+  const { from: f, to: t } = state.p;
+  if (!f || !t){ toast('Укажите откуда и куда'); return; }
+  const when = state.p.when ? new Date(state.p.when) : null;
+  const whenStr = when && !isNaN(when)
+    ? when.toLocaleDateString('ru-RU', {day:'numeric', month:'long'}) + ', ' + pad(when.getHours()) + ':' + pad(when.getMinutes())
+    : 'время не выбрано';
+  const est = estimateCity(f, t);
+  const trip = {
+    id: Date.now(), from: f.name, to: t.name, when: state.p.when, whenStr,
+    seats: state.p.seats, price: state.p.price, comfort: [...state.p.comfort],
+    repeat: state.p.repeat, pickup: state.p.pickup, dist: est.dist, duration: est.duration
+  };
+  state.published.unshift(trip);
+  safeStore.set('poputchik.published', state.published);
+  renderMine();
+  $('#previewTag').textContent = 'опубликовано';
+  $('#previewTag').style.background = 'var(--accent-2)';
+  $('#previewTag').style.color = 'var(--accent)';
+  openModal('Поездка опубликована',
+    `${trip.from} → ${trip.to}, ${whenStr}. ${trip.seats} мест по ${fmt(trip.price)} ₽. Пассажиры уже видят её в поиске.`);
+}
+
+function renderMine(){
+  const dBox = $('#driverList'), bBox = $('#bookingList');
+  $('#driverCount').textContent = state.published.length;
+  $('#bookingCount').textContent = state.bookings.length;
+  $('#tripCount').textContent = (state.published.length + state.bookings.length) || '';
+
+  dBox.innerHTML = state.published.length ? state.published.map(t => `
+    <div class="trip" style="cursor:default">
+      <div class="avatar">А</div>
+      <div class="trip-main">
+        <div class="trip-name">Ваша поездка <i class="badge">активна</i></div>
+        <div class="trip-meta">${t.whenStr} · ${t.dist.toFixed(1)} км · ${Math.round(t.duration)} мин · ${t.repeat === 'weekdays' ? 'по будням' : t.repeat === 'weekends' ? 'по выходным' : 'разово'}</div>
+        <div class="trip-route">${t.from} <span class="arw">→</span> ${t.to}</div>
+        <div class="trip-tags"><span class="mini">${t.seats} мест</span>
+          ${t.comfort.map(c => `<span class="mini">${TAG_LABEL[c] || c}</span>`).join('')}</div>
+      </div>
+      <div class="trip-side"><div class="price"><b>${fmt(t.price)} ₽</b><span>за место</span></div></div>
+    </div>`).join('')
+    : `<div class="empty">Опубликованных поездок пока нет.<br/>Откройте «Предложить поездку» и заполните маршрут.</div>`;
+
+  bBox.innerHTML = state.bookings.length ? state.bookings.map(b => {
+    const code = b.statusCode || 'pending';
+    const cls = code === 'confirmed' || code === 'done' ? '' : 'off';
+    const unread = state.chats.find(c => c.driver === b.drv)?.unread || 0;
+    return `
+    <div class="trip" style="cursor:default">
+      <div class="avatar" style="background:linear-gradient(140deg,#12a150,#4ecf7f)">${initials(b.drv)}</div>
+      <div class="trip-main">
+        <div class="trip-name"><span class="drv-name" data-drv="${b.drv}">${b.drv}</span>
+          <span class="stars">★ ${b.rating.toFixed(1)}</span>
+          <i class="badge ${cls}">${STATUS_LABEL[code] || b.status}</i></div>
+        <div class="trip-meta">${b.car} · выезд ${b.t}</div>
+        <div class="trip-route">${b.from} <span class="arw">→</span> ${b.to}</div>
+        <div class="trip-tags"><span class="mini">${b.seats} место</span>
+          ${(state.userReviews[b.drv] || []).length ? '<span class="mini ok">отзыв оставлен</span>' : ''}</div>
+        <div style="display:flex;gap:7px;margin-top:9px">
+          <button class="ghost" data-chat="${b.drv}" style="padding:7px 12px;font-size:12.5px">Чат${unread ? ' · ' + unread : ''}</button>
+          ${code === 'done' || code === 'confirmed'
+            ? `<button class="ghost" data-rate="${b.drv}" style="padding:7px 12px;font-size:12.5px">Оценить</button>` : ''}
+          ${code === 'pending'
+            ? `<button class="ghost" data-confirm="${b.drv}" style="padding:7px 12px;font-size:12.5px;color:var(--green)">Имитировать подтверждение</button>` : ''}
+        </div>
+      </div>
+      <div class="trip-side"><div class="price"><b>${fmt(b.price)} ₽</b><span>за место</span></div></div>
+    </div>`;}).join('')
+    : `<div class="empty">Пока нет броней.<br/>Найдите поездку и нажмите «Забронировать».</div>`;
+
+  /* обработчики действий в «Моих поездках» */
+  $('#viewMine').querySelectorAll('[data-chat]').forEach(btn =>
+    btn.onclick = () => {
+      const drv = btn.dataset.chat;
+      const b = state.bookings.find(x => x.drv === drv);
+      ensureChat(drv, theFullTrip([...CITY_TRIPS, ...INTERCITY_TRIPS].find(t => t.drv === drv)) || { from:b.from, to:b.to, t:b.t });
+    });
+  $('#viewMine').querySelectorAll('[data-rate]').forEach(btn =>
+    btn.onclick = () => openRate(btn.dataset.rate));
+  $('#viewMine').querySelectorAll('[data-confirm]').forEach(btn =>
+    btn.onclick = () => {
+      const drv = btn.dataset.confirm;
+      const chat = state.chats.find(c => c.driver === drv) || ensureChatObject(drv);
+      chat.status = 'pending';
+      updateBookingStatus(drv, 'confirmed');
+      chat.msgs.push({sys:true, text:'Водитель подтвердил бронь ✓'});
+      saveChats(); renderMine(); renderChats();
+      toast('Бронь подтверждена — чат обновлён');
+    });
+  $('#viewMine').querySelectorAll('.drv-name').forEach(n =>
+    n.onclick = () => openProfile(n.dataset.drv));
+}
+
+/* создать объект чата без открытия */
+function ensureChatObject(driver){
+  let chat = state.chats.find(c => c.driver === driver);
+  if (!chat){
+    const b = state.bookings.find(x => x.drv === driver);
+    chat = { key: chatKeyFor(driver), driver, status: b?.statusCode || 'draft',
+             from: b?.from || '—', to: b?.to || '—', t: b?.t || '—', price: b?.price || 0,
+             msgs: [], unread: 0 };
+    state.chats.unshift(chat);
+    saveChats();
+  }
+  return chat;
+}
+
+function renderMineSideCard(){
+  $('#mapCardTitle').textContent = 'Ваша активность';
+  const pub = state.published.length, bk = state.bookings.length;
+  $('#tripPreview').innerHTML = `
+    <div style="display:flex;gap:12px">
+      <div class="avatar">А</div>
+      <div style="min-width:0">
+        <div class="trip-name" style="font-size:14.5px">Алексей М. <i class="badge">проверен</i></div>
+        <div class="trip-meta">рейтинг 4.9 ★ · седан, белый · Москва</div>
+      </div>
+    </div>`;
+  $('#summaryRows').innerHTML = `
+    <div class="summary-row" style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px dashed var(--line);font-size:13.5px">
+      <span style="color:var(--ink-2)">Поездок как водитель</span><b>${pub}</b></div>
+    <div class="summary-row" style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px dashed var(--line);font-size:13.5px">
+      <span style="color:var(--ink-2)">Броней как пассажир</span><b>${bk}</b></div>
+    <div class="summary-row" style="display:flex;justify-content:space-between;padding:10px 0;font-size:13.5px">
+      <span style="color:var(--ink-2)">Доход с поездок</span><b>${fmt(state.published.reduce((s,t) => s + t.price * t.seats, 0))} ₽</b></div>`;
+  $('#netHint').textContent = 'Поездки хранятся в браузере — после подключения бэкенда переедут в аккаунт.';
+  const first = state.published[0];
+  if (!first){
+    $('#stDistance').textContent = '—';
+    $('#stDuration').textContent = '—';
+    $('#stPrice').textContent = '—';
+  }
+}
+
+/* ============================================================
+   МОДАЛКА / ВКЛАДКИ
+   ============================================================ */
+function openModal(title, text){
+  $('#modalTitle').textContent = title;
+  $('#modalText').textContent = text;
+  $('#overlay').classList.remove('wide');
+  $('#modalGo').style.display = '';
+  $('#modalClose').style.display = '';
+  $('#modalGo').textContent = 'К поездкам';
+  $('#modalGo').onclick = () => { closeOverlay(); switchView('mine'); };
+  $('#modalClose').textContent = 'Позже';
+  $('#modalClose').onclick = closeOverlay;
+  $('#overlay').classList.add('open');
+}
+$('#modalClose').onclick = () => $('#overlay').classList.remove('open');
+$('#modalGo').onclick = () => { $('#overlay').classList.remove('open'); switchView('mine'); };
+$('#overlay').addEventListener('click', e => { if (e.target.id === 'overlay') $('#overlay').classList.remove('open'); });
+
+function switchView(view){
+  state.view = view;
+  document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+  $('#viewSearch').style.display = view === 'search' ? '' : 'none';
+  $('#viewPublish').style.display = view === 'publish' ? '' : 'none';
+  $('#viewMine').style.display = view === 'mine' ? '' : 'none';
+  $('#viewChats').style.display = view === 'chats' ? '' : 'none';
+
+  if (view === 'search'){
+    $('#heroTitle').textContent = 'До работы и обратно — с попутчиком';
+    $('#heroSub').textContent = 'Попутчики внутри Москвы и Подмосковья: найдите поездку на нужное время или возьмите пассажиров в свою машину. Междугородние направления никуда не делись — переключаются в поиске.';
+    $('#btnTopAction').textContent = 'Разместить поездку';
+    $('#previewTag').style.display = 'none';
+    if (state.search.from && state.search.to) drawRouteOnMap(state.search.from, state.search.to);
+    else drawRouteOnMap(null, null);
+    updateTripCard();
+  }
+  if (view === 'publish'){
+    $('#heroTitle').textContent = 'Возьмите пассажиров в свою машину';
+    $('#heroSub').textContent = 'Городская поездка: укажите маршрут по Москве, время и цену за место. Пассажиры увидят её сразу.';
+    $('#btnTopAction').textContent = 'Найти поездку';
+    $('#previewTag').style.display = '';
+    if (state.p.from && state.p.to) drawRouteOnMap(state.p.from, state.p.to);
+    else drawRouteOnMap(findPoint('Тёплый Стан'), findPoint('Москва-Сити'));
+    refreshPublishStats();
+  }
+  if (view === 'chats'){
+    $('#heroTitle').textContent = 'Сообщения';
+    $('#heroSub').textContent = 'Переписка с водителями: подтверждение брони, точка сбора и детали поездки. Чат открывается и из карточки поездки.';
+    $('#btnTopAction').textContent = 'Найти поездку';
+    $('#previewTag').style.display = 'none';
+    renderChats();
+    $('#mapCardTitle').textContent = 'Как это работает';
+    $('#tripPreview').innerHTML = `
+      <div style="display:flex;gap:12px">
+        <div class="avatar">💬</div>
+        <div style="min-width:0">
+          <div class="trip-name" style="font-size:14.5px">Чат вместо звонков</div>
+          <div class="trip-meta">Водитель подтверждает бронь прямо в переписке, вы видите статус: ожидает, подтверждена, завершена.</div>
+        </div>
+      </div>`;
+    $('#summaryRows').innerHTML = `
+      <div class="summary-row" style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px dashed var(--line);font-size:13.5px">
+        <span style="color:var(--ink-2)">Активных чатов</span><b>${state.chats.length}</b></div>
+      <div class="summary-row" style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px dashed var(--line);font-size:13.5px">
+        <span style="color:var(--ink-2)">Непрочитанных</span><b>${state.chats.reduce((s,c) => s + (c.unread||0), 0)}</b></div>
+      <div class="summary-row" style="display:flex;justify-content:space-between;padding:10px 0;font-size:13.5px">
+        <span style="color:var(--ink-2)">После поездки</span><b>отзыв в профиле</b></div>`;
+    $('#netHint').textContent = 'Демо: ответы водителя приходят автоматически через пару секунд.';
+    drawRouteOnMap(null, null);
+  }
+  if (view === 'mine'){
+    $('#heroTitle').textContent = 'Мои поездки';
+    $('#heroSub').textContent = 'Здесь ваши опубликованные маршруты как водителя и забронированные места как пассажира.';
+    $('#btnTopAction').textContent = 'Найти поездку';
+    $('#previewTag').style.display = 'none';
+    renderMine();
+    renderMineSideCard();
+    const first = state.published[0];
+    drawRouteOnMap(first ? findPoint(first.from) : null, first ? findPoint(first.to) : null);
+  }
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+document.querySelectorAll('.nav button').forEach(b => b.onclick = () => switchView(b.dataset.view));
+$('#btnTopAction').onclick = () => switchView(state.view === 'publish' ? 'search' : 'publish');
+$('#btnProfile').onclick = () => toast('Профиль: Алексей, 34, седан, рейтинг 4.9 ★');
+
+/* ============================================================
+   ОБРАБОТЧИКИ: поиск
+   ============================================================ */
+setupSuggest('sFrom', 'sFromSug', p => { state.search.from = p; runSearch(); });
+setupSuggest('sTo', 'sToSug', p => { state.search.to = p; runSearch(); });
+
+function runSearch(){
+  state.lastResults = buildResults();
+  state.selectedTrip = null;
+  renderResults();
+  if (state.search.from && state.search.to){
+    const first = state.lastResults[0];
+    if (first) selectTrip(first);
+    else drawRouteOnMap(state.search.from, state.search.to);
+  }
+  if (state.search.from && state.search.to){
+    const est = estimateCity(state.search.from, state.search.to);
+    $('#stDistance').textContent = est.dist.toFixed(1) + ' км';
+    $('#stDuration').textContent = Math.round(est.duration) + ' мин';
+  }
+}
+
+$('#btnSearch').onclick = () => {
+  if (!state.search.from || !state.search.to){ toast('Укажите откуда и куда'); return; }
+  runSearch();
+  toast(`Найдено ${state.lastResults.length} попутчиков`);
+  $('#results').scrollIntoView({behavior:'smooth', block:'start'});
+};
+$('#btnSwap').onclick = () => {
+  const f = state.search.from;
+  state.search.from = state.search.to;
+  state.search.to = f;
+  $('#sFrom').value = state.search.from?.name || '';
+  $('#sTo').value = state.search.to?.name || '';
+  runSearch();
+};
+$('#sWhen').addEventListener('change', e => { state.search.when = e.target.value; runSearch(); });
+
+$('#quickPairs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-f]');
+  if (!b) return;
+  const f = findPoint(b.dataset.f), t = findPoint(b.dataset.t);
+  state.search.from = f; state.search.to = t;
+  $('#sFrom').value = f.name; $('#sTo').value = t.name;
+  runSearch();
+  toast(`${f.name} → ${t.name}: ${state.lastResults.length} попутчиков`);
+});
+
+$('#waitChips').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  $('#waitChips').querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
+  b.classList.add('on');
+  state.wait = +b.dataset.w;
+  runSearch();
+});
+
+$('#scopeChips').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  $('#scopeChips').querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
+  b.classList.add('on');
+  state.scope = b.dataset.scope;
+  $('#scopeHint').textContent = state.scope === 'city' ? 'по Москве' : 'между городами';
+  applyScope();
+  runSearch();
+});
+
+$('#sSeatMinus').onclick = () => { state.passengerSeats = Math.max(1, state.passengerSeats - 1); $('#sSeatVal').textContent = state.passengerSeats; runSearch(); };
+$('#sSeatPlus').onclick = () => { state.passengerSeats = Math.min(4, state.passengerSeats + 1); $('#sSeatVal').textContent = state.passengerSeats; runSearch(); };
+
+document.querySelectorAll('.sort button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.sort button').forEach(x => x.classList.remove('on'));
+  b.classList.add('on');
+  state.sort = b.dataset.sort;
+  runSearch();
+});
+
+function applyScope(){
+  if (state.scope === 'city'){
+    state.search.from = findPoint('Химки');
+    state.search.to = findPoint('Москва-Сити');
+    $('#sTo').placeholder = 'Метро, адрес, ТЦ';
+  } else {
+    state.search.from = findPoint('Москва');
+    state.search.to = findPoint('Санкт-Петербург');
+    $('#sTo').placeholder = 'Город назначения';
+  }
+  $('#sFrom').value = state.search.from?.name || '';
+  $('#sTo').value = state.search.to?.name || '';
+}
+
+/* ============================================================
+   ОБРАБОТЧИКИ: публикация
+   ============================================================ */
+setupSuggest('pFrom', 'pFromSug', p => { state.p.from = p; syncPublishMap(); });
+setupSuggest('pTo', 'pToSug', p => { state.p.to = p; syncPublishMap(); });
+
+function syncPublishMap(){
+  refreshPublishStats();
+  if (state.p.from && state.p.to) drawRouteOnMap(state.p.from, state.p.to);
+}
+$('#btnSwapPublish').onclick = () => {
+  const f = state.p.from; state.p.from = state.p.to; state.p.to = f;
+  $('#pFrom').value = state.p.from?.name || '';
+  $('#pTo').value = state.p.to?.name || '';
+  syncPublishMap();
+};
+$('#pWhen').addEventListener('change', e => { state.p.when = e.target.value; refreshPublishStats(); });
+$('#pSeatMinus').onclick = () => { state.p.seats = Math.max(1, state.p.seats - 1); $('#pSeatVal').textContent = state.p.seats; refreshPublishStats(); };
+$('#pSeatPlus').onclick = () => { state.p.seats = Math.min(4, state.p.seats + 1); $('#pSeatVal').textContent = state.p.seats; refreshPublishStats(); };
+$('#pPrice').oninput = e => { state.p.price = Math.max(0, +e.target.value || 0); refreshPublishStats(); };
+$('#priceHints').addEventListener('click', e => {
+  const b = e.target.closest('button[data-p]'); if (!b) return;
+  state.p.price = +b.dataset.p; $('#pPrice').value = state.p.price; refreshPublishStats();
+});
+$('#comfortChips').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  b.classList.toggle('on');
+  const c = b.dataset.c;
+  state.p.comfort = state.p.comfort.includes(c)
+    ? state.p.comfort.filter(x => x !== c) : [...state.p.comfort, c];
+  refreshPublishStats();
+});
+$('#repeatChips').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  $('#repeatChips').querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
+  b.classList.add('on');
+  state.p.repeat = b.dataset.r;
+  refreshPublishStats();
+});
+$('#pickupChips').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  $('#pickupChips').querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
+  b.classList.add('on');
+  state.p.pickup = b.dataset.pk;
+});
+$('#btnPublish').onclick = publish;
+
+/* ============================================================
+   ИНИЦИАЛИЗАЦИЯ
+   ============================================================ */
+$('#demoBannerClose').onclick = () => {
+  $('#demoBanner').style.display = 'none';
+  try { localStorage.setItem('poputchik.bannerClosed', '1'); } catch(e){}
+};
+try { if (localStorage.getItem('poputchik.bannerClosed') === '1') $('#demoBanner').style.display = 'none'; } catch(e){}
+
+(function init(){
+  const when = defaultWhen();
+  state.search.when = when;
+  state.p.when = when;
+  $('#sWhen').value = when;
+  $('#pWhen').value = when;
+
+  state.published = safeStore.get('poputchik.published', []);
+  state.bookings = safeStore.get('poputchik.bookings', []);
+  state.chats = safeStore.get('poputchik.chats', []);
+  state.userReviews = safeStore.get('poputchik.reviews', {});
+
+  state.search.from = findPoint('Химки');
+  state.search.to = findPoint('Москва-Сити');
+  $('#sFrom').value = state.search.from.name;
+  $('#sTo').value = state.search.to.name;
+
+  state.p.from = findPoint('Тёплый Стан');
+  state.p.to = findPoint('Москва-Сити');
+  $('#pFrom').value = state.p.from.name;
+  $('#pTo').value = state.p.to.name;
+
+  state.bookings.forEach(b => { if (!b.statusCode) b.statusCode = 'pending'; });
+
+  drawBaseMap();
+  renderChats();
+  runSearch();
+  refreshPublishStats();
+  renderMine();
+})();
+</script>
+</body>
+</html>
